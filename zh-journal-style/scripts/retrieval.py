@@ -74,13 +74,33 @@ def build(root):
 
 def locate(r):
     pages = str(r["first"]) if r["first"] == r["last"] else f"{r['first']}–{r['last']}"
-    return f"{r['uid']} · {r['kind']} · {r['file']} · PDF 第 {pages} 页 · {r['loc']}"
+    journal = f"{r['journal']} · {r['paper_type']} · " if "journal" in r else ""
+    return f"{r['uid']} · {r['kind']} · {journal}{r['file']} · PDF 第 {pages} 页 · {r['loc']}"
 
 
 def eligible(rec, section, paper, kind, move):
     return ((not section or section == rec["section"]) and (not paper or paper == rec["paper"])
             and (kind == "全部" or kind == rec["kind"] or (kind == "笔记" and rec["kind"] != "原文"))
             and (not move or move in rec["moves"]))
+
+
+def fuse(ranks, fetch, paper, kind, top, mode):
+    smoothing = NOTE_K if mode == "hybrid" and kind not in ("原文", "全部") else K
+    hits = []
+    for i, contributions in ranks.items():
+        r = fetch(i)
+        if set(contributions) == {"意图"} and r["kind"] == "原文":
+            continue
+        score = sum(1/(smoothing+rank) for rank in contributions.values())
+        hits.append(dict(r, score=round(score, 8), ranks=contributions, source=locate(r)))
+    hits.sort(key=lambda v: (-v["score"], v["uid"]))
+    if not paper:
+        seen, unique, extra = set(), [], []
+        for row in hits:
+            (extra if row["paper"] in seen else unique).append(row)
+            seen.add(row["paper"])
+        hits = unique + extra
+    return hits[:top]
 
 
 class Library:
@@ -165,22 +185,7 @@ class Library:
                     if rank > DEPTH:
                         break
                     ranks[i]["内容" if field == "text" else "意图"] = rank
-        smoothing = NOTE_K if mode == "hybrid" and kind not in ("原文", "全部") else K
-        hits = []
-        for i, contributions in ranks.items():
-            if set(contributions) == {"意图"} and self.units[i]["kind"] == "原文":
-                continue
-            score = sum(1/(smoothing+rank) for rank in contributions.values())
-            r = self.units[i]
-            hits.append(dict(r, score=round(score, 8), ranks=contributions, source=locate(r)))
-        hits.sort(key=lambda v: (-v["score"], v["uid"]))
-        if not paper:
-            seen, unique, extra = set(), [], []
-            for row in hits:
-                (extra if row["paper"] in seen else unique).append(row)
-                seen.add(row["paper"])
-            hits = unique + extra
-        return hits[:top]
+        return fuse(ranks, self.units.__getitem__, paper, kind, top, mode)
 
     def show(self, uid):
         i = self.uids[uid]
@@ -199,6 +204,9 @@ class Library:
                 and r["kind"] == "原文" and r["section"] == rec["section"]]
         return result
 
+    def excerpts(self):
+        return self.units.values()
+
     def overlap(self, text, size=16):
         """Only flag literal spans present in the indexed excerpts, never a plagiarism percentage."""
         draft = compact(text)
@@ -206,7 +214,7 @@ class Library:
         matches = []
         if not anchors:
             return matches
-        for row in self.units.values():
+        for row in self.excerpts():
             s = compact(row["text"])
             best, j = "", 0
             while j + size <= len(s):
