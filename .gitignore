@@ -1,0 +1,11 @@
+# 本地环境、模型与个人论文资料
+.runtime/
+模型/
+信息安全学报/论文PDF/
+信息安全学报/分析结果/
+*.pdf
+*.sqlite*
+*.building
+*.part
+__pycache__/
+*.py[cod]
