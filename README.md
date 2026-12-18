@@ -1,8 +1,141 @@
 # zh-journal-style
 
-中文期刊研究型论文的写作与审读工具。以《信息安全学报》为首个研究对象，结合逐篇精读、风格提炼、本地检索增强生成（RAG）与 Codex Skill，帮助读者沿着研究问题理解方法、实验与结论。
+用于中文研究型论文写作与审读的 Codex 技能。以《信息安全学报》为首个研究对象，从已发表论文中提炼写法，帮助作者理清研究问题、方法、实验与结论之间的关系。
 
-## 从这里开始
+## 安装方法
+
+只用 Codex 审稿或改写段落，安装 Skill 即可，无需 Python、模型或论文库。已能调用 `$zh-journal-style` 的用户可直接跳到[使用方法](#使用方法)。
+
+### 1. 获取仓库
+
+使用有仓库访问权限的 GitHub 账号。已安装 Git 时，在 Windows PowerShell 中运行以下命令。
+
+```powershell
+git clone https://github.com/fcw20011/zh-journal-style.git
+Set-Location -LiteralPath .\zh-journal-style
+```
+
+也可以在 GitHub 选择 **Code → Download ZIP**，解压后在包含 `requirements.txt` 的目录打开 PowerShell。已有仓库的用户直接在该目录操作。
+
+### 2. 安装到 Codex
+
+仓库和技能目录同名。安装时只需复制**内层**的 `zh-journal-style` 文件夹。该目录应包含 `SKILL.md`、`references`、`scripts` 和 `agents`。运行下面的命令即可完成复制。若检测到同名目录，命令会停止，保留已有文件。
+
+```powershell
+$source = Join-Path (Get-Location).Path 'zh-journal-style'
+$skills = Join-Path $HOME '.agents/skills'
+$target = Join-Path $skills 'zh-journal-style'
+$legacy = Join-Path $HOME '.codex/skills/zh-journal-style'
+if (-not (Test-Path -LiteralPath (Join-Path $source 'SKILL.md') -PathType Leaf)) {
+    throw '请在包含 requirements.txt 的仓库根目录运行。'
+} elseif ((Test-Path -LiteralPath $target) -or (Test-Path -LiteralPath $legacy)) {
+    throw '已有同名目录，请先核对已安装的版本。'
+} else {
+    New-Item -ItemType Directory -Path $skills -Force | Out-Null
+    Copy-Item -LiteralPath $source -Destination $target -Recurse -ErrorAction Stop
+    Test-Path -LiteralPath (Join-Path $target 'SKILL.md') -PathType Leaf
+}
+```
+
+输出 `True` 表示已找到安装后的入口文件。在 Codex 中输入 `$zh-journal-style` 试用。如果没有出现该技能，确认路径为 `$HOME/.agents/skills/zh-journal-style/SKILL.md`，然后重启 Codex。详见 [Codex 技能官方说明](https://learn.chatgpt.com/docs/build-skills)。
+
+## 使用方法
+
+将以下示例发给 Codex。可以直接粘贴一段文字，也可以在打开稿件目录后给出文件名、处理范围和期望的输出。
+
+### 试改一段实验结果
+
+用下面的虚构数据试用，无需准备文件。
+
+```text
+用 $zh-journal-style 精简下面的实验结果。保留比较对象、数值和单位，
+删去证据不足的评价。只返回改写后的段落，不检索论文库。
+
+与基线方法相比，我们的方法使准确率从 88% 提升到 91%，
+但平均推理时间也从 12 ms 增至 18 ms。由此可见，我们的方法全面优于基线方法。
+```
+
+**参考改写**
+
+> 与基线方法相比，所提方法的准确率由 88% 提高至 91%，平均推理时间由 12 ms 增至 18 ms。
+
+准确率提高的同时，推理耗时也增加了。保留这两项变化，读者就能判断取舍。
+
+### 只读审查整篇论文
+
+将 `论文初稿.md` 换成实际文件名。
+
+```text
+用 $zh-journal-style 只读审查《论文初稿.md》，不要修改文件。
+先用一段话说明研究问题、方法和主要发现，再从结论倒查实验依据。
+按影响大小列出需要回读或证据不足的地方，注明章节、原因和修改建议。
+```
+
+### 检查章节安排
+
+```text
+用 $zh-journal-style 检查《论文初稿.md》第 3 节。哪些三级标题可以合并为自然段，
+哪些并列步骤适合用（1）（2）（3）？指出哪些术语首次出现时需要解释。
+只给调整后的提纲及理由，保留原有图表引用。
+```
+
+## 接入本地 RAG（可选）
+
+**本仓库不含原论文库。** 使用检索增强生成（RAG）需要另备本地资料。仅克隆仓库或下载模型无法还原精读标注和索引。没有本地库时，仍可按上面的示例审稿，回答中应说明未检索期刊样本。
+
+### 准备命令行环境
+
+在仓库根目录打开 PowerShell。首次使用时，先[安装 uv](https://docs.astral.sh/uv/getting-started/installation/)，再用以下命令创建 Python 3.12 环境并安装依赖。已有可用环境时，跳过这一步。
+
+```powershell
+if (-not (Test-Path -LiteralPath .\.runtime)) {
+    uv venv --python 3.12 .runtime
+}
+uv pip install --python .\.runtime\Scripts\python.exe -r requirements.txt
+```
+
+运行以下命令检查安装。如果使用其他环境，把 `$py` 改为该环境中的 Python 路径。能看到 `status`、`search`、`show` 等子命令即可继续。
+
+```powershell
+$repo = (Get-Location).Path
+$cli = Join-Path $repo 'zh-journal-style/scripts/journal.py'
+$py = Join-Path $repo '.runtime/Scripts/python.exe'
+& $py -B -X utf8 $cli --help
+```
+
+### 检查资料并检索
+
+在同一个 PowerShell 窗口中，将 `$root` 改为实际写作库根目录。该目录应包含 `信息安全学报/论文PDF/`、`信息安全学报/分析结果/研究型论文库/` 下的标注和索引，以及 `模型/bge-base-zh-v1.5/`。
+
+```powershell
+$root = Join-Path $HOME 'Desktop/Shop/期刊写作库'
+$env:ZH_JOURNAL_HOME = $root
+& $py -B -X utf8 $cli --root $root status
+```
+
+确认输出中“学习集核对”为“通过”，且检索单元和向量库均有记录，再检索与写作问题最相关的三条笔记。
+
+```powershell
+& $py -B -X utf8 $cli --root $root search '分组结果与总体趋势相反，应该如何报告？' --top 3
+```
+
+每条结果的开头是记录编号。用 `show` 查看笔记和出处，下面以 `R01-W02` 为例。若结果不同，换成实际返回的编号。
+
+```powershell
+& $py -B -X utf8 $cli --root $root show R01-W02
+```
+
+`$env:ZH_JOURNAL_HOME` 只在当前窗口及其子进程中生效。若 Codex 已独立启动，可在对话中给出写作库和 Python 解释器的实际路径。若参考 `SKILL.md` 中的命令，请将示例中的 `.codex/skills` 换成实际安装位置，本页默认使用 `.agents/skills`。
+
+```text
+用 $zh-journal-style 查找总体趋势与分组结果不一致的写法。
+先检查本地库状态，再给出样本编号、页码和适用条件。
+如果找不到直接例证，请明确说明。不要改动稿件。
+```
+
+路径或索引检查失败时，先按[本地运行说明](本地运行说明.md)核对资料和依赖。只有具备完整分组与标注且确需重建时才运行 `build`。
+
+## 延伸阅读
 
 | 目的 | 入口 |
 |---|---|
@@ -12,18 +145,8 @@
 | 按统一格式精读一篇论文 | [单篇精读模板](信息安全学报/写作规则/研究型论文单篇精读模板.md) |
 | 接入本地资料、建立索引和运行测试 | [本地运行说明](本地运行说明.md) |
 
-## 在 Codex 中试用
-
-将整个 `zh-journal-style` 目录安装到 Codex 的技能目录，保留 `references`、`scripts` 和 `agents`。也可直接阅读指南。试用时可以这样描述任务。
-
-> 用 $zh-journal-style 只读审查这篇研究论文。先用一段话概括研究问题、方法和主要证据，再指出哪些结论缺少支撑、哪些地方需要读者回翻。按影响大小给出位置、原因和修改建议，不要改动原稿。
-
-> 用 $zh-journal-style 精简这段实验分析。保留比较基准、单位、统计对象和影响结论的例外，删去重复评价。只返回改写后的文字。
-
 ## 仓库与本地资料
 
 本仓库只包含技能、程序、测试用例和使用说明。写作规则可以独立使用。论文原稿、期刊 PDF、分组清单、建库标注、分析与验证报告、模型权重、向量索引和运行环境均保留在本机。仓库内的示例编号用于对照本地资料。
-
-仅克隆本仓库无法还原原有检索库。已有完整资料时，将 `ZH_JOURNAL_HOME` 指向本地写作库。没有本地库时，仍可按指南审读用户提供的材料，需说明没有检索期刊样本。
 
 论文样本只提供写法参考。稿件中的事实、数据、方法与结论应回到作者提供的证据核对。
