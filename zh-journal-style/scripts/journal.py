@@ -10,6 +10,7 @@ import sys
 from corpus import CONTEXT, where
 from collection import Collection, filename
 from ingest import JOURNAL, RESEARCH, TYPES
+from lint import lint_draft
 from releases import initialize, history, sync, switch, evaluate, edit_rule
 from retrieval import Library, KINDS, build, changes, measurement_changes
 
@@ -76,7 +77,12 @@ def main():
     check = sub.add_parser("check", help="检查 UTF-8 稿件的数字、单位、阈值、引用变化与局部复用")
     check.add_argument("before", type=Path)
     check.add_argument("after", type=Path)
+    lint = sub.add_parser("lint", help="对单篇 UTF-8 稿件做中文期刊体例快检（标题、公式称谓、结论篇幅、引用与术语）")
+    lint.add_argument("draft", type=Path)
     args = parser.parse_args()
+    if args.cmd == "lint":
+        emit(lint_draft(args.draft))
+        return
     root = args.root.resolve()
     if not root.is_dir():
         raise ValueError("未找到写作库目录，请在子命令之前指定 --root")
