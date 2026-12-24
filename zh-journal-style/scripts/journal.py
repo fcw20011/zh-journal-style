@@ -9,6 +9,7 @@ import sys
 
 from corpus import CONTEXT, where
 from collection import Collection, filename
+from figures import figures
 from ingest import JOURNAL, RESEARCH, TYPES
 from lint import lint_draft
 from releases import initialize, history, sync, switch, evaluate, edit_rule
@@ -72,6 +73,13 @@ def main():
                       help="三路混合，或单独查看两路向量、关键词匹配")
     find.add_argument("--top", type=int, default=3, choices=range(1,21), metavar="1..20")
     find.add_argument("--json", action="store_true")
+    fig = sub.add_parser("figures", help="按图题、图形、内容或精读笔记查询第 2 版研究型配图")
+    fig.add_argument("query", nargs="?", default="", help="空格分隔多个关键词，须全部命中")
+    fig.add_argument("--paper", help="论文编号，如 R23")
+    fig.add_argument("--number", type=int, help="图号，如 8")
+    fig.add_argument("--cases", action="store_true", help="只看带原图解读和迁移建议的例图")
+    fig.add_argument("--top", type=int, default=3, choices=range(1, 21), metavar="1..20")
+    fig.add_argument("--offset", type=int, default=0, help="跳过前 N 幅匹配图")
     show = sub.add_parser("show", help="展开单条记录及相邻的已入库片段")
     show.add_argument("uid")
     check = sub.add_parser("check", help="检查 UTF-8 稿件的数字、单位、阈值、引用变化与局部复用")
@@ -86,6 +94,11 @@ def main():
     root = args.root.resolve()
     if not root.is_dir():
         raise ValueError("未找到写作库目录，请在子命令之前指定 --root")
+    if args.cmd == "figures":
+        if args.baseline or not filename(root).is_file():
+            raise ValueError("查图需要增量写作库，请指定 --root 并去掉 --baseline。离线选图可读 references/figures.md")
+        if args.offset < 0 or (args.number is not None and args.number < 1):
+            fig.error("图号须为正数，跳过的数量须为非负数")
     if args.baseline and args.cmd not in ("status", "search", "show", "check"):
         raise ValueError("--baseline 仅支持只读命令")
     if args.cmd == "init":
@@ -120,6 +133,9 @@ def main():
         elif args.cmd == "list":
             fields = ("id","journal","type","file","path","pages","records","source")
             emit([{key:d[key] for key in fields} for d in lib.documents(args.journal, args.paper_type)])
+        elif args.cmd == "figures":
+            emit(figures(lib, args.query, paper=args.paper, number=args.number, cases=args.cases,
+                         top=args.top, offset=args.offset))
         elif args.cmd == "features":
             emit(lib.features(args.journal, args.paper_type))
         elif args.cmd == "show":

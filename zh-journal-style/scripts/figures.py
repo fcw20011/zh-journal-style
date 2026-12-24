@@ -1,0 +1,74 @@
+"""Find annotated figures from the research papers still present in a live collection."""
+import csv
+import re
+from pathlib import Path
+
+from corpus import sha
+from ingest import JOURNAL, RESEARCH
+
+INDEX = Path(__file__).resolve().parents[1] / "references" / "figures-v2.csv"
+CAPTION = "中文图题（检索用）"
+GRID = "折线柱条面板（行×列）"
+NOTES = ("精读主题", "读图问题", "观察", "迁移建议")
+FIELDS = ("库内编号", "论文题名（据文件名）", "第一作者", CAPTION,
+          "主图形", "主要内容", "版位", GRID, "折线柱条用色", *NOTES)
+
+
+def matches_term(term, row, text):
+    if term == "单栏":
+        return row["版位"] in ("左栏", "右栏")
+    if term in ("左栏", "右栏", "跨栏"):
+        return term == row["版位"]
+    if re.fullmatch(r"\d+[x×]\d+", term):
+        return term.replace("x", "×") == row[GRID]
+    if term in ("折线图", "柱状图"):
+        return row["主图形"] == {"折线图": "折线与波形", "柱状图": "柱条与直方图"}[term]
+    return term in text
+
+
+def figures(lib, query="", *, paper=None, number=None, cases=False, top=3, offset=0):
+    """Use the active PDF path, not a historical path from the annotation table."""
+    docs = {d["id"]: d for d in lib.documents(JOURNAL, RESEARCH)}
+    terms = query.casefold().split()
+    verified = {}
+    matches = []
+    with INDEX.open(encoding="utf-8-sig", newline="") as stream:
+        for row in csv.DictReader(stream):
+            key = row["库内编号"]
+            doc = docs.get(key)
+            if not doc or doc["sha256"] != row["原件SHA256"]:
+                continue
+            if paper and key.casefold() != paper.casefold():
+                continue
+            if number is not None and int(row["图号"]) != number:
+                continue
+            if cases and not row["精读主题"]:
+                continue
+            haystack = " ".join(row[k] for k in FIELDS).casefold()
+            if not all(matches_term(term, row, haystack) for term in terms):
+                continue
+            first, last = int(row["PDF起页"]), int(row["PDF图题页"])
+            if not 1 <= first <= last <= doc["pages"]:
+                raise ValueError(f"{key} 图 {row['图号']} 的页码超出原件范围")
+            path = lib.root / doc["path"]
+            if key not in verified:
+                verified[key] = path.is_file() and sha(path) == doc["sha256"]
+            if not verified[key]:
+                continue
+            item = {"编号": key, "第一作者": row["第一作者"], "论文": row["论文题名（据文件名）"],
+                    "图号": int(row["图号"]), "图题": row[CAPTION], "主要内容": row["主要内容"],
+                    "主图形": row["主图形"], "版位": row["版位"], "原件": str(path),
+                    "PDF页": list(range(first, last + 1))}
+            if row[GRID]:
+                item["面板"] = row[GRID]
+                item["用色"] = row["折线柱条用色"]
+            if row["精读主题"]:
+                item.update({k: row[k] for k in NOTES})
+            matches.append(item)
+    if not paper:
+        matches.sort(key=lambda item: "精读主题" not in item)
+    return {"当前库版本": lib.version, "绘图标注版本": 2,
+            "范围": f"{JOURNAL} · {RESEARCH} · 当前在库且原件一致的已标注图",
+            "匹配篇数": len({item["编号"] for item in matches}), "匹配图数": len(matches),
+            "原件缺失或不符": [k for k, ok in verified.items() if not ok],
+            "结果": matches[offset:offset + top]}
