@@ -1,5 +1,6 @@
 """Find annotated figures from the research papers still present in a live collection."""
 import csv
+from itertools import chain
 import re
 from pathlib import Path
 
@@ -26,20 +27,30 @@ def matches_term(term, row, text):
     return term in text
 
 
-def figures(lib, query="", *, paper=None, number=None, cases=False, top=3, offset=0):
+def normalized(title):
+    return " ".join(title.casefold().split())
+
+
+def figures(lib, query="", *, paper=None, number=None, cases=False, top=3, offset=0, previews=True):
     """Use the active PDF path, not a historical path from the annotation table."""
     docs = {d["id"]: d for d in lib.documents(JOURNAL, RESEARCH)}
     from readings import published
     notes={(r["paper"],r["visual"]["number"]):r for r in published(lib,"图解")}
-    terms = query.casefold().split()
+    exact_key = bool(paper and number is not None)
+    wanted = "" if exact_key else normalized(query)
+    terms = wanted.split()
     verified = {}
     matches = []
     with INDEX.open(encoding="utf-8-sig", newline="") as stream:
-        for row in csv.DictReader(stream):
+        from chart_registry import figure_rows
+        for row in chain(csv.DictReader(stream), figure_rows(lib, FIELDS)):
             key = row["库内编号"]
             doc = docs.get(key)
             if not doc or doc["sha256"] != row["原件SHA256"]:
                 continue
+            if not row["论文题名（据文件名）"]:
+                row["论文题名（据文件名）"] = doc["file"]
+                row["第一作者"] = Path(doc["file"]).stem.rsplit("_",1)[-1]
             if paper and key.casefold() != paper.casefold():
                 continue
             if number is not None and int(row["图号"]) != number:
@@ -51,7 +62,7 @@ def figures(lib, query="", *, paper=None, number=None, cases=False, top=3, offse
             if cases and not row["精读主题"]:
                 continue
             haystack = " ".join(row[k] for k in FIELDS).casefold()
-            if not all(matches_term(term, row, haystack) for term in terms):
+            if normalized(row[CAPTION]) != wanted and not all(matches_term(term, row, haystack) for term in terms):
                 continue
             first, last = int(row["PDF起页"]), int(row["PDF图题页"])
             if not 1 <= first <= last <= doc["pages"]:
@@ -78,10 +89,21 @@ def figures(lib, query="", *, paper=None, number=None, cases=False, top=3, offse
                                  "同篇相关片段不含图号，查正文提及页" if more["source_uids"] else "仅定位原页，入库片段不完整")
                 if more.get("risk"):item["核对提醒"]=more["risk"]
             matches.append(item)
-    if not paper:
-        matches.sort(key=lambda item: "精读主题" not in item)
+    exact = [r for r in matches if wanted and normalized(r["图题"]) == wanted]
+    matches.sort(key=lambda x: (bool(wanted) and normalized(x["图题"]) != wanted,
+                                not paper and "精读主题" not in x))
+    if exact_key or exact:
+        for item in exact if exact else matches:
+            item["定位方式"] = "论文编号和图号" if exact_key else "完整图题"
+    if len(exact) > 1:
+        for item in exact:
+            item["同名提醒"] = "有多个相同图题，请按作者、页码或论文编号区分。"
+    selected = matches[offset:offset + top]
+    if previews and selected:
+        from supplement import attach_plates
+        attach_plates(lib,selected)
     return {"当前库版本": lib.version, "绘图标注版本": 2, "在库图解":len(notes),"已叠加在库图解":sum(r["visual"]["added"] for r in notes.values()),
             "范围": f"{JOURNAL} · {RESEARCH} · 当前在库且原件一致的已标注图",
-            "匹配篇数": len({item["编号"] for item in matches}), "匹配图数": len(matches),
+            "同名图题数":len(exact), "匹配篇数": len({item["编号"] for item in matches}), "匹配图数": len(matches),
             "原件缺失或不符": [k for k, ok in verified.items() if not ok],
-            "结果": matches[offset:offset + top]}
+            "结果": selected}

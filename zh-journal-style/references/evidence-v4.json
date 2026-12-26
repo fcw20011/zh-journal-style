@@ -1,0 +1,644 @@
+{
+  "schema": 1,
+  "claims": [
+    {
+      "id": "C01",
+      "paper": "R23",
+      "sha": "dbdcd710244c5134cf17b0be46c542da38190575da0fdfab592c6eda3d42c866",
+      "question": "低信噪比下的变化怎样写进摘要和结论",
+      "claim": "把受扰语音的识别结果限定到实测信噪比。",
+      "condition": "WAA 场景，同一识别任务比较预处理与未处理的输入",
+      "target": "图7",
+      "visual_uid": "R23-V39f731fc68720077304",
+      "page": 12,
+      "part": "0 dB 处的两条曲线及其他已测点",
+      "observed": "预处理后的鲁棒准确率曲线在图示各点均较高。",
+      "limit": "不能把扩散步耗时或资源受限设备上的实时性写成已经验证的结果。",
+      "advice": "图中列出各点，正文保留低信噪比对照。结论交代适用范围。",
+      "relation": "支持",
+      "sources": [
+        {
+          "uid": "R23-011",
+          "section": "摘要",
+          "pages": [
+            1,
+            1
+          ],
+          "digest": "9f5332a035054eafff285bc3f9ff58f08ecb4936569ea16f6b60fd9ad8a01647"
+        },
+        {
+          "uid": "R23-038",
+          "section": "方法",
+          "pages": [
+            4,
+            4
+          ],
+          "digest": "98025a30feed720586765fd7e187882f315c29f50e67ff0c649d0f8965ee2244"
+        },
+        {
+          "uid": "R23-083",
+          "section": "实验",
+          "pages": [
+            12,
+            12
+          ],
+          "digest": "0e942ef0d11624f7ed887ccc7e0a74368a1ef7797fc9224edfd8e2bc505a336c"
+        },
+        {
+          "uid": "R23-084",
+          "section": "实验",
+          "pages": [
+            12,
+            12
+          ],
+          "digest": "5d56a39d997996b9df1e73449bcdb04262adeb280fc316ba171dda3a93ae1950"
+        },
+        {
+          "uid": "R23-095",
+          "section": "结论",
+          "pages": [
+            14,
+            14
+          ],
+          "digest": "6898e1791bc134bc44a06ae3c463fb200e4591dba86a64b8622f4ee922cba1b9"
+        },
+        {
+          "uid": "R23-096",
+          "section": "结论",
+          "pages": [
+            14,
+            14
+          ],
+          "digest": "008a027a1edcdb674de786cde590acb106bb886b95ef19cbc8ceb60b69e2cc53"
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "paper": "R23",
+      "sha": "dbdcd710244c5134cf17b0be46c542da38190575da0fdfab592c6eda3d42c866",
+      "question": "语音质量多项指标能否写成全部最佳",
+      "claim": "语音质量各指标需要分别判断。",
+      "condition": "比较表内方法，逐行核对升降方向",
+      "target": "表7",
+      "visual_uid": "R23-V3ce7cdbc2dbf9ec26a6",
+      "page": 12,
+      "part": "PESQ、SISDR、SRMR、STOI、MOSNET 行",
+      "observed": "该方法在 PESQ 和 STOI 上占优，SISDR 低于该行最高值。",
+      "limit": "不得写成所有指标均最优，也不能把模型评分写成人工听评。",
+      "advice": "正文突出关键指标与例外，保留表头中的指标方向。",
+      "relation": "支持",
+      "sources": [
+        {
+          "uid": "R23-085",
+          "section": "实验",
+          "pages": [
+            12,
+            12
+          ],
+          "digest": "205aad617ea0bfb6dbba4bb69329f51baf52e8a603972823d91cde34803298fd"
+        },
+        {
+          "uid": "R23-086",
+          "section": "实验",
+          "pages": [
+            12,
+            12
+          ],
+          "digest": "a21345eaa95d7eb63eaf2706b2bc833c65561f1ef4441a50ecfc2d289d6de20f"
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "paper": "Pf6656308bc1dd843",
+      "sha": "f6656308bc1dd84321ad45de16b3a23a0d87cb85c940f943d33978222d46eebf",
+      "question": "消融结果要不要逐行报数",
+      "claim": "增加模块在当前对照中存在收益拐点。",
+      "condition": "固定其余阶段，比较 Stage 3 传统残差配置",
+      "target": "表12",
+      "visual_uid": "Pf6656308bc1dd843-V386b21386458b717808",
+      "page": 12,
+      "part": "传统配置 2、3、4 个模块，两个测试集的 EER 与 min t-DCF",
+      "observed": "模块由 2 个增至 3 个时两组误差指标下降，增至 4 个时出现回升。",
+      "limit": "省略第 4 个模块的回落会掩盖选择依据。只展示了部分配置。",
+      "advice": "正文写一次改善和一次回落，把其余读数留在表内。",
+      "relation": "支持",
+      "sources": [
+        {
+          "uid": "Pf6656308bc1dd843-0060",
+          "section": "实验",
+          "pages": [
+            12,
+            12
+          ],
+          "digest": "6dab20886d4737267643eaab4b5d5097ae22ca21a83b0fbd70136e737047b00b"
+        },
+        {
+          "uid": "Pf6656308bc1dd843-0061",
+          "section": "实验",
+          "pages": [
+            12,
+            12
+          ],
+          "digest": "47d9331db49503638e7b0181735337f771fe2580bcb42b3d14993dc9660bcec7"
+        },
+        {
+          "uid": "Pf6656308bc1dd843-0062",
+          "section": "实验",
+          "pages": [
+            12,
+            13
+          ],
+          "digest": "1b6b8137c4bf593f110e06dfb181d17449c6ec28a6ba782baf77e68bd6a1e50a"
+        }
+      ]
+    },
+    {
+      "id": "C04",
+      "paper": "Pf6656308bc1dd843",
+      "sha": "f6656308bc1dd84321ad45de16b3a23a0d87cb85c940f943d33978222d46eebf",
+      "question": "参数量更少能否说明推理更快",
+      "claim": "开销比较可写到参数量和计算量。",
+      "condition": "同一消融表比较传统配置与所列嵌套配置",
+      "target": "表12",
+      "visual_uid": "Pf6656308bc1dd843-V386b21386458b717808",
+      "page": 12,
+      "part": "参数量 K、计算量 GFLOPs 两列与各测试集列",
+      "observed": "嵌套配置有较低参数量与计算量，表中没有实测时间列。",
+      "limit": "复杂度不足以证明运行更快，需同一平台的独立计时。",
+      "advice": "并列报告复杂度与检测取舍，时延结论留待实测。",
+      "relation": "支持",
+      "sources": [
+        {
+          "uid": "Pf6656308bc1dd843-0060",
+          "section": "实验",
+          "pages": [
+            12,
+            12
+          ],
+          "digest": "6dab20886d4737267643eaab4b5d5097ae22ca21a83b0fbd70136e737047b00b"
+        },
+        {
+          "uid": "Pf6656308bc1dd843-0061",
+          "section": "实验",
+          "pages": [
+            12,
+            12
+          ],
+          "digest": "47d9331db49503638e7b0181735337f771fe2580bcb42b3d14993dc9660bcec7"
+        },
+        {
+          "uid": "Pf6656308bc1dd843-0062",
+          "section": "实验",
+          "pages": [
+            12,
+            13
+          ],
+          "digest": "1b6b8137c4bf593f110e06dfb181d17449c6ec28a6ba782baf77e68bd6a1e50a"
+        }
+      ]
+    },
+    {
+      "id": "C05",
+      "paper": "Pf6656308bc1dd843",
+      "sha": "f6656308bc1dd84321ad45de16b3a23a0d87cb85c940f943d33978222d46eebf",
+      "question": "通道能量与空间偏移如何分开解释",
+      "claim": "同一图中的两个面板回答不同问题。",
+      "condition": "真实语音与重放语音，分别读激活与偏移",
+      "target": "图8",
+      "visual_uid": "Pf6656308bc1dd843-V3d47b0b10874a1d18d1",
+      "page": 12,
+      "part": "(a) 两种激活函数的柱高，(b) 两组偏移的箱线分布",
+      "observed": "前一面板比较能量集中度，后一面板比较偏移幅度及分布。",
+      "limit": "两项统计对象不同，不能把箱线分布转述为准确率提升。",
+      "advice": "先说清各面板比较对象。两句分别对应两个证据。",
+      "relation": "支持",
+      "sources": [
+        {
+          "uid": "Pf6656308bc1dd843-0058",
+          "section": "实验",
+          "pages": [
+            11,
+            11
+          ],
+          "digest": "48a68d311f2fb9f82b092b56a05c048a97ce67b1129c23d931ae479e39f755d4"
+        },
+        {
+          "uid": "Pf6656308bc1dd843-0059",
+          "section": "实验",
+          "pages": [
+            11,
+            11
+          ],
+          "digest": "430fc4abd66f2ec78407821ff483292d59faa32d611b579e5afcbe3ed9244a2e"
+        }
+      ]
+    },
+    {
+      "id": "C06",
+      "paper": "Pce881e6b1980a3ce",
+      "sha": "ce881e6b1980a3cefa3cb6454b5230343fb217e3076bdc452041a093229e9dfa",
+      "question": "多数据集三线表与下一页说明如何对应",
+      "claim": "方法在不同数据集与指标下的相对次序需要分开读。",
+      "condition": "原始数据集下比较异常流量分析模型",
+      "target": "表4",
+      "visual_uid": "Pce881e6b1980a3ce-V381b4bc52c30fe74004",
+      "page": 8,
+      "part": "三个数据集列组中的 Recall、Precision、F1-Score",
+      "observed": "STGAT 在 CICIDS-2017 的召回率低于 DNN。第 9 页说明了指标选择。",
+      "limit": "类别不均衡，不能只据单一列或首个数据集概括全表。",
+      "advice": "引用表号，紧接关键比较及例外。正文提及页与表页分开返回。",
+      "relation": "支持",
+      "sources": [
+        {
+          "uid": "Pce881e6b1980a3ce-0057",
+          "section": "实验",
+          "pages": [
+            9,
+            9
+          ],
+          "digest": "0d5b31d00d3c7c898043a3471674717e7ad7d31536c2c885a9f4b573ee033d76"
+        }
+      ]
+    },
+    {
+      "id": "C07",
+      "paper": "Pce881e6b1980a3ce",
+      "sha": "ce881e6b1980a3cefa3cb6454b5230343fb217e3076bdc452041a093229e9dfa",
+      "question": "最优值和多次实验的平均值能否混写",
+      "claim": "正文所说的取值方式必须跟随表格返回。",
+      "condition": "三组数据上比较异常检测方法",
+      "target": "表5",
+      "visual_uid": "Pce881e6b1980a3ce-V30fec3c44958d4534ea",
+      "page": 9,
+      "part": "整表取值说明及带加减项的单元格",
+      "observed": "正文说明实验结果取最优，个别单元格另有加减项。",
+      "limit": "未确认加减项定义前不能一律称为标准差，也不能改写成重复试验均值。",
+      "advice": "先注明取值方式，再报决定判断的比较。",
+      "relation": "支持",
+      "sources": [
+        {
+          "uid": "Pce881e6b1980a3ce-0062",
+          "section": "实验",
+          "pages": [
+            9,
+            9
+          ],
+          "digest": "351f3c0def374a0d8bdb673b05da03f500eadd8e0c64485ce8db6902f4d60042"
+        }
+      ]
+    },
+    {
+      "id": "C08",
+      "paper": "Pcd9cd268669926b1",
+      "sha": "cd9cd268669926b145ce5e87fc6d5717cf9612295431b8f444e2b4fba13717ae",
+      "question": "柱高与正文给出的方向相反怎么办",
+      "claim": "图文冲突，无法确定耗时排序的反转点。",
+      "condition": "在线阶段比较两个方案，横轴为节点数",
+      "target": "图8",
+      "visual_uid": "Pcd9cd268669926b1-V33679004095602324fc",
+      "page": 10,
+      "part": "小规模下的两色柱与同页文字",
+      "observed": "小规模处柱高关系与正文方向不一致。",
+      "limit": "不得引用交叉点、比较方向或据此推导的优势幅度。",
+      "advice": "仅借鉴分组排布，回查原始记录后再作结果判断。",
+      "relation": "冲突",
+      "sources": [
+        {
+          "uid": "Pcd9cd268669926b1-0092",
+          "section": "实验",
+          "pages": [
+            10,
+            10
+          ],
+          "digest": "e31bb876ede4ae5fde3bc8049795a2d52217eb826e97e1ab1efcdfaa66c987b7"
+        }
+      ]
+    },
+    {
+      "id": "C09",
+      "paper": "Pf43060ff63f54783",
+      "sha": "f43060ff63f5478383bf86d81d313e7ba2926cb4f1e6dfa4bd4e6696ceb13932",
+      "question": "总框图怎样用图标减少文字",
+      "claim": "总图概括后端，局部图说明其内部结构。",
+      "condition": "同一方法的总体流程与后端结构对照",
+      "target": "图1",
+      "visual_uid": "Pf43060ff63f54783-V3ca8b9305e6846fe3c0",
+      "page": 4,
+      "part": "图 1 主干、分支和底部回线，对照第 5 页图 2",
+      "observed": "后端以节点连线图标表示，局部图展开计算路径。",
+      "limit": "概括节点时仍要保留输入输出、分支去向及反馈箭头。",
+      "advice": "保留关键短标签，内部操作移到同篇局部图，不据图标猜测技术细节。",
+      "relation": "支持",
+      "sources": [
+        {
+          "uid": "Pf43060ff63f54783-0027",
+          "section": "方法",
+          "pages": [
+            4,
+            4
+          ],
+          "digest": "3ebb8dff0be0ffa90b881e49c810ca69a5a335ed8129f50bd03d2517c0468e64"
+        },
+        {
+          "uid": "Pf43060ff63f54783-0036",
+          "section": "方法",
+          "pages": [
+            5,
+            5
+          ],
+          "digest": "ec3b2fc0abdb386d0ee40faf5aa0ace20aa5e9937c34e1353dbee3fe6a8b56a3"
+        }
+      ]
+    },
+    {
+      "id": "C10",
+      "paper": "Pf43060ff63f54783",
+      "sha": "f43060ff63f5478383bf86d81d313e7ba2926cb4f1e6dfa4bd4e6696ceb13932",
+      "question": "散点可视化能支持多强的结论",
+      "claim": "前后对照图可以说明投影中观察到的分离变化。",
+      "condition": "固定列序，对照是否加入特征解相关模块",
+      "target": "图3",
+      "visual_uid": "Pf43060ff63f54783-V3b89e993194f0272d0a",
+      "page": 12,
+      "part": "两行三列，在 19LA、21LA、21DF 内逐列比较",
+      "observed": "两类样本的重叠区域在加入模块后发生变化。",
+      "limit": "投影不能独自证明误差率下降，也不能替代跨设备泛化评测。",
+      "advice": "先交代行列和类别，再说明典型分组与仍有重叠的区域。",
+      "relation": "支持",
+      "sources": [
+        {
+          "uid": "Pf43060ff63f54783-0083",
+          "section": "实验",
+          "pages": [
+            12,
+            12
+          ],
+          "digest": "266465793114ea23de0eb1813259b21dfcb05192f7d49c549d640072bbf1e7a7"
+        },
+        {
+          "uid": "Pf43060ff63f54783-0084",
+          "section": "实验",
+          "pages": [
+            12,
+            12
+          ],
+          "digest": "807c74ccff9d8f1593f4d2eea9756028bd0e91f2bcd6e220f4bcac94b2797b04"
+        }
+      ]
+    },
+    {
+      "id": "C11",
+      "paper": "P6036e8d045e9b9f3",
+      "sha": "6036e8d045e9b9f36265c6b09e9dc5dce4fd360aa6d1385425a6639c52f8f750",
+      "question": "如何把结构变体和结果表连起来",
+      "claim": "主模型与两种顺序变体在三组数据上分别对照。",
+      "condition": "仅比较图 2 所示的模型结构与两个变体",
+      "target": "表6",
+      "visual_uid": "P6036e8d045e9b9f3-V3a15ad19e240a25a0a5",
+      "page": 8,
+      "part": "三行模型，Twitter15、Twitter16 和 PHEME 三列",
+      "observed": "主模型在表列的三个数据集上准确率均高于两种变体。",
+      "limit": "表中相对次序能支持本次比较，原因解释仍属分析。",
+      "advice": "用图交代变了什么，用表支持选择。无需逐格重报。",
+      "relation": "支持",
+      "sources": [
+        {
+          "uid": "P6036e8d045e9b9f3-0081",
+          "section": "实验",
+          "pages": [
+            8,
+            8
+          ],
+          "digest": "b568a262077c0f7ffa9455ba91ff86688e958116949f3a49d704f87bea4929b3"
+        },
+        {
+          "uid": "P6036e8d045e9b9f3-0082",
+          "section": "实验",
+          "pages": [
+            8,
+            8
+          ],
+          "digest": "25ca46bde0c4fc07274faaeab51d5fc66217d024916698b261809e57444080cc"
+        }
+      ]
+    },
+    {
+      "id": "C12",
+      "paper": "P6036e8d045e9b9f3",
+      "sha": "6036e8d045e9b9f36265c6b09e9dc5dce4fd360aa6d1385425a6639c52f8f750",
+      "question": "改变横轴后怎样仍让三个面板一一对应",
+      "claim": "两种观测条件使用相同数据集顺序便于对照。",
+      "condition": "同篇图 3 按转发量，图 4 按时间",
+      "target": "图4",
+      "visual_uid": "P6036e8d045e9b9f3-V32fbc771f161ac39a54",
+      "page": 9,
+      "part": "左中右三列及图例，对照同页图 3",
+      "observed": "图 3 和图 4 保留列序与配色，只改变横轴条件。",
+      "limit": "不同横轴的同一刻度位置不能当作相同实验条件。",
+      "advice": "在图题中指明条件，正文围绕早期观测问题比较。",
+      "relation": "支持",
+      "sources": [
+        {
+          "uid": "P6036e8d045e9b9f3-0084",
+          "section": "实验",
+          "pages": [
+            8,
+            8
+          ],
+          "digest": "2dee9d8f6fc78975a0e1b46a620315b6a521e567dcbd99795c49bdd3a0d828ba"
+        }
+      ]
+    },
+    {
+      "id": "C13",
+      "paper": "P177fa804b4c56be0",
+      "sha": "177fa804b4c56be0348e14cf27668d1fa14e07ce6a5553574feffca95f5efcd5",
+      "question": "样本数增大后是否总有收益",
+      "claim": "BGL 的 F1 随样本数量先升后降。",
+      "condition": "固定数据集和表内提示设置，对照 1、3、5 个样本",
+      "target": "表4",
+      "visual_uid": "P177fa804b4c56be0-V3729c08cde3a07a97e7",
+      "page": 7,
+      "part": "BGL 组的 F1、精确度和召回率",
+      "observed": "3 个样本的 F1 高于 1 个和 5 个样本的结果。",
+      "limit": "只覆盖三个样本数，不能宣称任意数据集上的全局最优。",
+      "advice": "保留转折点和下降方向，其他结果留在表中。",
+      "relation": "支持",
+      "sources": [
+        {
+          "uid": "P177fa804b4c56be0-0053",
+          "section": "实验",
+          "pages": [
+            7,
+            7
+          ],
+          "digest": "fc0da63081f4672deb730c1eaa0b9ebe8d2bc091bc33681895eb9d9f46a475b6"
+        },
+        {
+          "uid": "P177fa804b4c56be0-0054",
+          "section": "实验",
+          "pages": [
+            7,
+            7
+          ],
+          "digest": "735279540cf236bb54277edfddbb6b145c09f484c453e4ced5b945fa775adac0"
+        },
+        {
+          "uid": "P177fa804b4c56be0-0055",
+          "section": "实验",
+          "pages": [
+            7,
+            7
+          ],
+          "digest": "f60c044d5d3bfbb13f325d4521ead8a7136cb3a24fafbc810e8e40ddf34b48e2"
+        }
+      ]
+    },
+    {
+      "id": "C14",
+      "paper": "P177fa804b4c56be0",
+      "sha": "177fa804b4c56be0348e14cf27668d1fa14e07ce6a5553574feffca95f5efcd5",
+      "question": "两个数据集趋势不一致时能否合写",
+      "claim": "Spirit 和 BGL 的样本数量效应不同。",
+      "condition": "用相同样本数比较各组内部变化",
+      "target": "表4",
+      "visual_uid": "P177fa804b4c56be0-V3729c08cde3a07a97e7",
+      "page": 7,
+      "part": "两组下的样本数量与 F1 列",
+      "observed": "Spirit 的指标变化较小，BGL 有明显转折。",
+      "limit": "不能只写总体提高，也没有据此检验统计显著性。",
+      "advice": "一组说明改善和回落，另一组交代相对稳定。",
+      "relation": "支持",
+      "sources": [
+        {
+          "uid": "P177fa804b4c56be0-0053",
+          "section": "实验",
+          "pages": [
+            7,
+            7
+          ],
+          "digest": "fc0da63081f4672deb730c1eaa0b9ebe8d2bc091bc33681895eb9d9f46a475b6"
+        },
+        {
+          "uid": "P177fa804b4c56be0-0054",
+          "section": "实验",
+          "pages": [
+            7,
+            7
+          ],
+          "digest": "735279540cf236bb54277edfddbb6b145c09f484c453e4ced5b945fa775adac0"
+        },
+        {
+          "uid": "P177fa804b4c56be0-0055",
+          "section": "实验",
+          "pages": [
+            7,
+            7
+          ],
+          "digest": "f60c044d5d3bfbb13f325d4521ead8a7136cb3a24fafbc810e8e40ddf34b48e2"
+        }
+      ]
+    },
+    {
+      "id": "C15",
+      "paper": "P9d6a09f46bcead50",
+      "sha": "9d6a09f46bcead5020f7cd26e7b85b1a376098a77d030e3b21d7124aae5f66da",
+      "question": "不同序列的 F1 怎样汇总",
+      "claim": "先注明每一类下各序列的 F1 汇总方式。",
+      "condition": "MSL 与 SMD 按类别报告检测表现",
+      "target": "表3",
+      "visual_uid": "P9d6a09f46bcead50-V3b2a19eeec44336d27e",
+      "page": 11,
+      "part": "分组列 F1-score、Precision 与 Recall，回看第 9 页定义",
+      "observed": "原文按类别内各序列的 F1 求均值。表中 F1 领先不等于每列均领先。",
+      "limit": "不得改称拼接所有样本后计算的 F1，SMD 的精确度需另看。",
+      "advice": "先写统计单位，再报告主指标和改变判断的单项。",
+      "relation": "支持",
+      "sources": [
+        {
+          "uid": "P9d6a09f46bcead50-0091",
+          "section": "实验",
+          "pages": [
+            9,
+            9
+          ],
+          "digest": "b437c8798e52a97bbf6dc688eb8360289b0e8bb27c747caac9cf15130464dc76"
+        },
+        {
+          "uid": "P9d6a09f46bcead50-0092",
+          "section": "实验",
+          "pages": [
+            9,
+            9
+          ],
+          "digest": "192d57f15f7892d93df4fba3f841b5a2fa04e9ee95624c9eccf96815fba542da"
+        },
+        {
+          "uid": "P9d6a09f46bcead50-0094",
+          "section": "实验",
+          "pages": [
+            11,
+            11
+          ],
+          "digest": "94d8d7f1d7765e751a7a7136046861590e53400d11ac10969ddebc11336223cc"
+        }
+      ]
+    },
+    {
+      "id": "C16",
+      "paper": "P9d6a09f46bcead50",
+      "sha": "9d6a09f46bcead5020f7cd26e7b85b1a376098a77d030e3b21d7124aae5f66da",
+      "question": "递进结构比较能否当作独立消融",
+      "claim": "递进比较可呈现不同结构在两组数据上的 F1 变化。",
+      "condition": "比较 LSTM、GAT_LSTM 与 TSAN",
+      "target": "表3",
+      "visual_uid": "P9d6a09f46bcead50-V3b2a19eeec44336d27e",
+      "page": 11,
+      "part": "两组对应的三行及 Precision、Recall 分列",
+      "observed": "两组的 F1 都随表中这三行的递进上升，精确度和召回率未必同向。",
+      "limit": "多处结构变化不能当作单个模块独立贡献的因果证据。",
+      "advice": "报告对照和组别限制，单因素归因须另做受控消融。",
+      "relation": "支持",
+      "sources": [
+        {
+          "uid": "P9d6a09f46bcead50-0094",
+          "section": "实验",
+          "pages": [
+            11,
+            11
+          ],
+          "digest": "94d8d7f1d7765e751a7a7136046861590e53400d11ac10969ddebc11336223cc"
+        },
+        {
+          "uid": "P9d6a09f46bcead50-0095",
+          "section": "实验",
+          "pages": [
+            11,
+            11
+          ],
+          "digest": "64f6bb79e1f2bb9007a60110b8749bdbe7621880a0fd3ef0e369bdcf3a40dece"
+        },
+        {
+          "uid": "P9d6a09f46bcead50-0098",
+          "section": "实验",
+          "pages": [
+            11,
+            11
+          ],
+          "digest": "d89d5a6330759cf3d4cc1965b718e566c3f03af465c29e2ce036cf92bdb78dd4"
+        },
+        {
+          "uid": "P9d6a09f46bcead50-0099",
+          "section": "实验",
+          "pages": [
+            11,
+            11
+          ],
+          "digest": "389910a772cdfa5248975456eee71790d3e5a38e4ee79057b2f583d75d2992ee"
+        }
+      ]
+    }
+  ]
+}

@@ -15,7 +15,7 @@ from writing_query import route, rank_notes, choose, extra_context, chapter_rows
 
 CARDS = Path(__file__).resolve().parents[1] / "references" / "experiment-cases.json"
 PLOTS = {
-    "框架与流程": ("架构图", "框架图", "流程图", "结构图", "图标", "框内", "连线", "模块图"),
+    "框架与流程": ("架构图", "框架图", "流程图", "结构图", "图标", "框内", "连线", "模块图", "框图"),
     "折线与波形": ("折线图", "曲线图", "波形图", "趋势图"),
     "柱条与直方图": ("柱状图", "条形图", "直方图"),
     "场景与装置": ("场景图", "实物图", "装置图", "实验布置"),
@@ -134,6 +134,8 @@ def learn(lib, paper=None):
                 for k, n in set(re.findall(r"(?<![图表])([图表])\s*(\d{1,3})(?!\d)", r["text"])):
                     mentions[k + n].append(r["uid"])
             item["正文图表指引"] = dict(mentions)
+            from chart_registry import candidates
+            item["待核图表目录"] = candidates(path)
             item["表达线索"] = {
                 "片段汉字数中位数": median(len(re.findall("[一-龥]", r["text"])) for r in rows)
                 if rows
@@ -168,6 +170,15 @@ def brief(r):
 
 def plot_query(q):
     shape = next((k for k, terms in PLOTS.items() if any(t in q for t in terms)), "")
+    if not shape:
+        shape = next((k for k, pattern in (
+            ("热图与矩阵", "混淆矩阵|热力图|错分|误分|分错"),
+            ("样本与信号图像", "语谱图|频谱图"),
+            ("散点与点图", "散点图|点图"),
+            ("折线与波形", "曲线|折线|波形"),
+            ("文本与界面", "界面|截图|屏幕"),
+            ("场景与装置", "实物|现场照|照片|实景|现场布置|采集位置"),
+        ) if re.search(pattern,q)), "")
     if not shape and any(s in q for s in ("图中文字", "图内文字", "图里字", "遮字", "图像内文字")):
         shape = "框架与流程"
     features = [k for k in KEYS if k in q]
@@ -204,39 +215,18 @@ def plot_query(q):
     return shape, features
 
 
-def related_plots(lib, query, paper=None, top=3, number=None, cases=False):
+def related_plots(lib, query, paper=None, top=3, number=None, cases=False, mode="hybrid"):
+    from plot_rank import rank_plots
     shape, terms = plot_query(query)
-    # Prefer directly mentioned features, but retain the broader type as a fallback.
-    queries = [f"{shape} {s}".strip() for s in terms] + ([shape] if shape else [])
-    if not queries:
-        queries = [query]
-    hits, bad = {}, set()
-    for term in queries:
-        part = figures(lib, term, paper=paper, number=number, cases=cases, top=10000)
-        bad.update(part["原件缺失或不符"])
-        for h in part["结果"]:
-            row = hits.setdefault((h["编号"], h["图号"]), {**h, "匹配依据": []})
-            row["匹配依据"].append(term)
-    for h in hits.values():
-        h["特征出处"] = {
-            t: [
-                k for k in ("图题", "主要内容", "主图形", "观察", "迁移建议", "读图问题") if t in h.get(k, "")
-            ]
-            for t in terms
-            if t in " ".join(h["匹配依据"])
-        }
-
-    def priority(h):
-        visible = sum(bool(set(v) & {"图题", "主要内容", "主图形", "观察"}) for v in h["特征出处"].values())
-        # A labelled overview with a linked detail shows what can be moved out of the main path.
-        linked = bool(re.search(r"图\s*\d+", h.get("观察", ""))) and "图标" in terms
-        conflict = "图文冲突" in terms and h.get("精读主题") == "图文冲突"
-        context = sum(t in h.get("观察", "") + h.get("迁移建议", "") + h.get("论文", "") for t in terms)
-        return (-int(conflict), -len(h["匹配依据"]), -visible, -int(linked), -context, "精读主题" not in h)
-
-    ordered = sorted(hits.values(), key=priority)
+    result = figures(lib, paper=paper, number=number, cases=cases, top=100000, previews=False)
+    bad = set(result["原件缺失或不符"])
+    ordered, queries, status = rank_plots(
+        lib, result["结果"], query, shape, terms, paper=paper, number=number, mode=mode
+    )
     selected = ordered[:top]
     if selected:
+        from supplement import attach_plates
+        attach_plates(lib,selected)
         links = defaultdict(list)
         targets = {(h["编号"], h["图号"]) for h in selected}
         for u in lib.excerpts():
@@ -257,12 +247,13 @@ def related_plots(lib, query, paper=None, top=3, number=None, cases=False):
                 other = figures(lib, paper=h["编号"], number=n, cases=cases, top=1)
                 bad.update(other["原件缺失或不符"])
                 for match in other["结果"]:
-                    h["同篇对照图"].append({k: match[k] for k in ("编号", "图号", "图题", "PDF页")})
+                    h["同篇对照图"].append({k: match[k] for k in ("编号", "图号", "图题", "PDF页", "原件", "预览", "预览状态") if k in match})
     return {
         "当前库版本": lib.version,
+        "匹配说明": status,
         "展开关键词": queries,
-        "匹配图数": len(hits),
-        "匹配篇数": len({k for k, _ in hits}),
+        "匹配图数": len(ordered),
+        "匹配篇数": len({h["编号"] for h in ordered}),
         "原件缺失或不符": sorted(bad),
         "结果": selected,
     }
@@ -390,7 +381,7 @@ def link_notes(lib, notes, query):
         n["同篇同章页内候选编号"] = [u["uid"] for u in nearby]
 
 
-def examples(lib, query, section=None, paper=None, purpose="edit", top=3, mode="hybrid"):
+def examples(lib, query, section=None, paper=None, purpose="edit", top=3, mode="hybrid", project=None, disabled=()):
     if purpose not in {"edit", "answer", "survey"}:
         raise ValueError("未知检索任务")
     task, companion = route(query, section)
@@ -411,13 +402,15 @@ def examples(lib, query, section=None, paper=None, purpose="edit", top=3, mode="
         if len(pieces) > 1 and second:
             main = "。".join(p.strip() for p in pieces if p.strip() and p.strip() != second)
             if main:
-                primary = examples(lib, main, section=task, paper=paper, purpose=purpose, top=top, mode=mode)
-                sub = examples(lib, second, section="实验", paper=paper, purpose=purpose, top=top, mode=mode)
+                primary = examples(lib, main, section=task, paper=paper, purpose=purpose, top=top, mode=mode, project=project, disabled=disabled)
+                sub = examples(lib, second, section="实验", paper=paper, purpose=purpose, top=top, mode=mode, project=project, disabled=disabled)
                 primary["分项对读"] = {
                     "问题": second,
                     "适用章节": "实验",
                     "实验对读": sub["实验对读"],
                     "表格": sub["表格"],
+                    "主张回查": sub["主张回查"],
+                    "个人偏好": sub["个人偏好"],
                 }
                 return primary
     hints = writing_hints(query)
@@ -431,8 +424,8 @@ def examples(lib, query, section=None, paper=None, purpose="edit", top=3, mode="
     if not task and shape == "框架与流程":
         task = "方法"
     plots = (
-        related_plots(lib, query, paper, top)
-        if shape or (terms and ("图" in query or any(k in query for k in ("箭头", "波形", "回路"))))
+        related_plots(lib, query, paper, top, mode=mode)
+        if shape or re.search(r"跨页|横跨两页|查图|找.{0,6}图|画什么图|怎么画|怎样画|用什么图|图怎么|图如何|子图|画一[张幅]|示意图", query) or (terms and ("图" in query or any(k in query for k in ("箭头", "波形", "回路"))))
         else None
     )
     notes = lib.search(query, paper=paper, top=50, rank_by="relevance", mode=mode)
@@ -490,7 +483,9 @@ def examples(lib, query, section=None, paper=None, purpose="edit", top=3, mode="
             out["核对提醒"] = r["risk"]
         return out
 
-    extra = extra_context(lib, query, task, companion, paper, purpose, top, mode, hints, plots, chapters)
+    extra = extra_context(lib, query, task, companion, paper, purpose, top, mode, hints, plots, chapters, project, disabled)
+    from claim_links import links as claim_links
+    extra["主张回查"]=claim_links(lib,paper,query,top=min(2,top),preferred=[r["paper"] for r in chapters])
     blend = []
     if chapters:
         blend.append(chapters[0])

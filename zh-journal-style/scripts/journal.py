@@ -93,6 +93,19 @@ def main():
     sub.add_parser("coverage",help="分开统计结构笔记覆盖和图表选例")
     chain = sub.add_parser("chain",help="按同篇问题、方法、证据与结论对读")
     chain.add_argument("paper")
+    chain.add_argument("--claim", help="仅核对指定主张，如 C03")
+    chain.add_argument("--target", help="按图表号筛选主张，如 表12")
+    chain.add_argument("--question",default="",help="在同篇已核主张中检索")
+    extra=sub.add_parser("enhance",help="独立构建、核验、切换或停用第 4 版增强批次")
+    ops=extra.add_mutually_exclusive_group()
+    ops.add_argument("--build",action="store_true",help="仅构建，验收后再切换")
+    ops.add_argument("--use",metavar="批次",help="复核后切换，相同资料可回退至旧批次")
+    ops.add_argument("--verify",action="store_true",help="完整核验当前批次")
+    ops.add_argument("--disable",action="store_true",help="停用增强材料，保留历史")
+    ops.add_argument("--list",action="store_true",help="列出本地增强批次")
+    extra.add_argument("--text-only",action="store_true",help="只构建已核关系与目录")
+    extra.add_argument("--approved",type=Path,help="显式提供已核增量图表全量 JSON")
+    extra.add_argument("--out",type=Path)
     table = sub.add_parser("tables",help="检索已核对原页的三线表与对应正文")
     table.add_argument("query",nargs="?",default="")
     table.add_argument("--paper")
@@ -101,6 +114,10 @@ def main():
     table.add_argument("--mode",choices=("hybrid","bm25"),default="hybrid")
     pref = sub.add_parser("profile",help="查看作者偏好或按明确要求登记与停用一条本地偏好")
     pg=pref.add_mutually_exclusive_group()
+    pg.add_argument("--preview",type=Path,help="查看偏好候选，不保存")
+    pg.add_argument("--query",help="查看本次问题会采用的规则及原因")
+    pref.add_argument("--project",help="显式指定稿件代号")
+    pref.add_argument("--skip-pref",action="append",default=[],help="本次排除的规则编号，可重复")
     pg.add_argument("--accept",type=Path,help="录入作者明确确认的单条 JSON")
     pg.add_argument("--retire",metavar="ID",help="停用本地偏好编号")
     example = sub.add_parser("examples", help="分栏检索写作笔记、实验对读、原文和配图")
@@ -109,6 +126,8 @@ def main():
                          help="改稿、单点答疑、跨论文归纳")
     example.add_argument("--section", choices=(*CONTEXT, "其他正文"))
     example.add_argument("--paper")
+    example.add_argument("--project",help="稿件代号，仅匹配已确认的本稿要求")
+    example.add_argument("--skip-pref",action="append",default=[],help="只在本次排除某项偏好，可重复")
     example.add_argument("--mode", choices=("hybrid","bm25"), default="hybrid")
     example.add_argument("--top",type=int,choices=range(1,11),default=3,metavar="1..10")
     sub.add_parser("evaluate", help="对照排名策略、案例定位、图文检索和改稿保真样例")
@@ -153,11 +172,13 @@ def main():
     find.add_argument("--rank", choices=("diverse","relevance"), default="diverse",
                       help="跨论文优先或相关性优先，默认保持旧版顺序")
     find.add_argument("--json", action="store_true")
-    fig = sub.add_parser("figures", help="按图题、图形、内容或精读笔记查询第 2 版研究型配图")
+    fig = sub.add_parser("figures", help="按图题、图形、内容或精读笔记查询在库研究型配图")
     fig.add_argument("query", nargs="?", default="", help="空格分隔多个关键词，须全部命中")
     fig.add_argument("--paper", help="论文编号，如 R23")
     fig.add_argument("--number", type=int, help="图号，如 8")
     fig.add_argument("--intent", action="store_true", help="将绘图问题展开为图形和特征词，联查同篇提图段落")
+    fig.add_argument("--locate",action="store_true",help="指定论文与图号后，另算图界候选，已核预览自动随结果返回")
+    fig.add_argument("--mode", choices=("hybrid", "bm25"), default="hybrid", help="意图检索使用混合或纯关键词")
     fig.add_argument("--cases", action="store_true", help="只看带原图解读和迁移建议的例图")
     fig.add_argument("--top", type=int, default=3, choices=range(1, 21), metavar="1..20")
     fig.add_argument("--offset", type=int, default=0, help="跳过前 N 幅匹配图")
@@ -178,8 +199,19 @@ def main():
               "范围":"未查语料重合。仅比较数字、引用和局部显式上下文，需回查证据。"})
         return
     if args.cmd == "profile":
-        from preferences import update_profile
-        emit(update_profile(args.root.resolve(),args.accept,args.retire))
+        from preferences import update_profile,profile,propose
+        if args.preview:
+            emit(propose(args.preview))
+        elif args.query is not None:
+            from writing_query import route,scopes_for
+            from casebook import plot_query
+            t,_=route(args.query)
+            emit(profile(args.root.resolve(),scopes_for(args.query,t,any(plot_query(args.query))),
+                         query=args.query,project=args.project,disabled=args.skip_pref))
+        elif args.project or args.skip_pref:
+            pref.error("查询筛选请指定 --query")
+        else:
+            emit(update_profile(args.root.resolve(),args.accept,args.retire))
         return
     if args.cmd == "lint":
         emit(lint_draft(args.draft))
@@ -193,6 +225,8 @@ def main():
     if args.cmd == "figures":
         if args.baseline or not filename(root).is_file():
             raise ValueError("查图需要增量写作库，请指定 --root 并去掉 --baseline。离线选图可读 references/figures.md")
+        if args.locate and (not args.paper or not args.number or args.intent or args.offset):
+            fig.error("--locate 需要 --paper 和 --number，不能同时按意图查询或分页")
         if args.intent and args.offset:
             fig.error("--intent 不支持分页，精确关键词分页请去掉 --intent")
         if args.offset < 0 or (args.number is not None and args.number < 1):
@@ -228,7 +262,12 @@ def main():
         raise ValueError("文献索引尚未创建，请先执行 init")
     with closing(Collection(root) if use_collection else Library(root)) as lib:
         if args.cmd == "status":
-            emit(lib.summary() if use_collection and args.quick else lib.verify())
+            info=lib.summary() if use_collection and args.quick else lib.verify()
+            if use_collection:
+                from supplement import describe,active,verify
+                pack,key=active(lib)
+                info["增强"]=describe(lib,pack,key) if args.quick or not pack else verify(lib,key)
+            emit(info)
         elif args.cmd == "history":
             emit(history(lib))
         elif args.cmd == "audit":
@@ -250,22 +289,43 @@ def main():
             emit(table_search(lib,args.query,args.paper,args.top,args.mode,args.number,writing_hints(args.query)))
         elif args.cmd == "chain":
             from readings import trail
-            emit(trail(lib,args.paper))
+            emit(trail(lib,args.paper,claim=args.claim,question=args.question,target=args.target))
+        elif args.cmd == "enhance":
+            import supplement as v4
+            if (args.text_only or args.approved) and not args.build:
+                extra.error("--text-only 和 --approved 仅用于构建")
+            if args.build:
+                report=v4.build(lib,text_only=args.text_only,approved=args.approved)
+            elif args.use or args.disable:
+                report=v4.switch(lib,args.use)
+            elif args.list:
+                folder=v4.home(lib)
+                report={"本地批次":[x.name for x in sorted(folder.iterdir()) if x.is_dir() and v4.HEX.fullmatch(x.name)] if folder.exists() else []}
+            else:
+                pack,key=v4.active(lib)
+                if args.verify and not pack:raise ValueError(key)
+                report=v4.verify(lib,key) if args.verify else v4.describe(lib,pack,key)
+            emit(report,args.out)
         elif args.cmd == "coverage":
             from readings import coverage
-            emit(coverage(lib))
+            from supplement import describe, active
+            emit({**coverage(lib),"增强":describe(lib,*active(lib))})
         elif args.cmd == "examples":
             from casebook import examples
-            emit(examples(lib, args.query, args.section, args.paper, args.purpose, args.top, args.mode))
+            emit(examples(lib, args.query, args.section, args.paper, args.purpose, args.top, args.mode, args.project, args.skip_pref))
         elif args.cmd == "evaluate":
             from evaluation import evaluate_all
             emit(evaluate_all(lib))
         elif args.cmd == "figures" and args.intent:
             from casebook import related_plots
-            emit(related_plots(lib, args.query, args.paper, args.top, args.number, args.cases))
+            emit(related_plots(lib, args.query, args.paper, args.top, args.number, args.cases, args.mode))
         elif args.cmd == "figures":
-            emit(figures(lib, args.query, paper=args.paper, number=args.number, cases=args.cases,
-                         top=args.top, offset=args.offset))
+            result=figures(lib, args.query, paper=args.paper, number=args.number, cases=args.cases,
+                         top=args.top, offset=args.offset)
+            if args.locate:
+                from plate_layout import proposed_slices
+                for row in result["结果"]: row["自动图界候选"]=proposed_slices(row)
+            emit(result)
         elif args.cmd == "features":
             emit(lib.features(args.journal, args.paper_type))
         elif args.cmd == "show":

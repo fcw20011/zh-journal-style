@@ -1,0 +1,1499 @@
+{
+  "schema": 1,
+  "resolution": 144,
+  "engine": {
+    "pdfplumber": "0.11.11",
+    "pypdfium2": "5.15.2",
+    "Pillow": "13.0.0"
+  },
+  "plates": [
+    {
+      "paper": "R01",
+      "number": 6,
+      "sha": "b25d55bc59ed73bfb7de8e21b8b1ca7c0b58ffbaaa451ed411bebfc7439c44dd",
+      "parts": [
+        {
+          "page": 15,
+          "rotation": 0,
+          "bbox": [
+            0.142737,
+            0.069926,
+            0.424853,
+            0.242574
+          ],
+          "pixels": "cfd53f2c4ca34cc7911f875db3070c035f6cf570acf5f1016d606f937ee016bc",
+          "size": [
+            336,
+            279
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "R05",
+      "number": 8,
+      "sha": "de1a3193f6f1d37dd95a4e2532e2677a0bdf60082a4bc2b086f6ff315641915c",
+      "parts": [
+        {
+          "page": 13,
+          "rotation": 0,
+          "bbox": [
+            0.145378,
+            0.51052,
+            0.855462,
+            0.746287
+          ],
+          "pixels": "061d94822b5d8a05dc65c2720c9d90aaf8a5e2a75fc50016c771b8bd0596fb8c",
+          "size": [
+            845,
+            381
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "R07",
+      "number": 1,
+      "sha": "3cd775936ff7d00306d95cc6a56c6387c4b8b334034f316c627b2c30af3d3d8e",
+      "parts": [
+        {
+          "page": 3,
+          "rotation": 0,
+          "bbox": [
+            0.611765,
+            0.721535,
+            0.821008,
+            0.842203
+          ],
+          "pixels": "8ac948c9b8da14ac79135064e0cecdab18b6c540a6ec2ff1a5db6e60f8a9dd6a",
+          "size": [
+            249,
+            195
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "R07",
+      "number": 3,
+      "sha": "3cd775936ff7d00306d95cc6a56c6387c4b8b334034f316c627b2c30af3d3d8e",
+      "parts": [
+        {
+          "page": 6,
+          "rotation": 0,
+          "bbox": [
+            0.089076,
+            0.599629,
+            0.480672,
+            0.78651
+          ],
+          "pixels": "bff536437b1e7f6cb0f55531868ee2b3f13a197aa1ea01b85ef52e79339ddf76",
+          "size": [
+            466,
+            302
+          ],
+          "adjusted": true
+        }
+      ]
+    },
+    {
+      "paper": "R07",
+      "number": 4,
+      "sha": "3cd775936ff7d00306d95cc6a56c6387c4b8b334034f316c627b2c30af3d3d8e",
+      "parts": [
+        {
+          "page": 7,
+          "rotation": 0,
+          "bbox": [
+            0.269748,
+            0.240099,
+            0.732773,
+            0.42698
+          ],
+          "pixels": "4068af1f8a7cce8cfd3ffdf5354c2f08ae852c10cd62d18b1ab852a1ff642bc5",
+          "size": [
+            551,
+            302
+          ],
+          "adjusted": true
+        }
+      ]
+    },
+    {
+      "paper": "R07",
+      "number": 5,
+      "sha": "3cd775936ff7d00306d95cc6a56c6387c4b8b334034f316c627b2c30af3d3d8e",
+      "parts": [
+        {
+          "page": 8,
+          "rotation": 0,
+          "bbox": [
+            0.098319,
+            0.530941,
+            0.904202,
+            0.787748
+          ],
+          "pixels": "4413d5511cd131d8b7068e3b641cc34b944924e763e538171f52c262a370b60c",
+          "size": [
+            959,
+            415
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "R12",
+      "number": 1,
+      "sha": "5adea6bfedb8fe6c3fdc71cb37a7bda956200a6a4cc78c6d40c7f92d329f1efd",
+      "parts": [
+        {
+          "page": 2,
+          "rotation": 0,
+          "bbox": [
+            0.517647,
+            0.415842,
+            0.915126,
+            0.519802
+          ],
+          "pixels": "f2afbef434adef94829736735f4617626e86569c94a197a49d6b69dcaf439a4e",
+          "size": [
+            473,
+            168
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "R12",
+      "number": 6,
+      "sha": "5adea6bfedb8fe6c3fdc71cb37a7bda956200a6a4cc78c6d40c7f92d329f1efd",
+      "parts": [
+        {
+          "page": 6,
+          "rotation": 0,
+          "bbox": [
+            0.137815,
+            0.350866,
+            0.862185,
+            0.65099
+          ],
+          "pixels": "6244c73c17e3072e0a097a544a0cb08f7af949582ddd6ad48c46f4ba0a1b91f0",
+          "size": [
+            862,
+            485
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "R15",
+      "number": 1,
+      "sha": "8ed328658566c0011e075ca10a72d491d63f42fba3488620b289b71af6ce438d",
+      "parts": [
+        {
+          "page": 5,
+          "rotation": 0,
+          "bbox": [
+            0.120907,
+            0.079531,
+            0.878254,
+            0.421085
+          ],
+          "pixels": "a5b0b82ab218fdd5dba1b5ee4821afd16734122223cccd7318da5183f8a21f92",
+          "size": [
+            902,
+            554
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "R16",
+      "number": 1,
+      "sha": "7ca559173c8410200a891d14c24fce1eff875319e5f20e19ddeb6536f3fd63d9",
+      "parts": [
+        {
+          "page": 2,
+          "rotation": 0,
+          "bbox": [
+            0.147899,
+            0.44245,
+            0.852941,
+            0.709158
+          ],
+          "pixels": "0d9db9a5e685126066e8103d3379f4930ba00baf392795e0339c7198be7e255a",
+          "size": [
+            839,
+            431
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "R17",
+      "number": 6,
+      "sha": "cadf6b73513fd79ac7535b76e612d2cf6e21f233309e0dd87aa552e44f62ff20",
+      "parts": [
+        {
+          "page": 8,
+          "rotation": 0,
+          "bbox": [
+            0.089076,
+            0.157797,
+            0.481513,
+            0.332921
+          ],
+          "pixels": "ce03986db8539dcc13f5a5519365bc522073520f0ffe1d7af9939ba0d82522ba",
+          "size": [
+            467,
+            283
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "R17",
+      "number": 8,
+      "sha": "cadf6b73513fd79ac7535b76e612d2cf6e21f233309e0dd87aa552e44f62ff20",
+      "parts": [
+        {
+          "page": 9,
+          "rotation": 0,
+          "bbox": [
+            0.089076,
+            0.116337,
+            0.479832,
+            0.34901
+          ],
+          "pixels": "070250a5bbad7256fa3c5ab0d200e12393a02e6193daebe3604232fcf4721a4b",
+          "size": [
+            465,
+            376
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "R17",
+      "number": 23,
+      "sha": "cadf6b73513fd79ac7535b76e612d2cf6e21f233309e0dd87aa552e44f62ff20",
+      "parts": [
+        {
+          "page": 13,
+          "rotation": 0,
+          "bbox": [
+            0.516807,
+            0.59901,
+            0.915966,
+            0.831064
+          ],
+          "pixels": "1fad1e93a04db3ccbb66432c9bcc76284912fbeb4cb067ef059c2a65d0ae11f8",
+          "size": [
+            475,
+            375
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "R18",
+      "number": 2,
+      "sha": "8d6fded3edf9f02ee07389e91e45061d33eee990471e2cc909b9f0854e8b525f",
+      "parts": [
+        {
+          "page": 3,
+          "rotation": 0,
+          "bbox": [
+            0.542401,
+            0.329827,
+            0.890008,
+            0.516089
+          ],
+          "pixels": "d1e84e3a725bdb285fd481b11fca8ffcd78512605d47b4d684768b6456e50358",
+          "size": [
+            414,
+            301
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "R20",
+      "number": 5,
+      "sha": "3125af354c254d44bad5d11f7d5e0e010cca42a96aa2bdeb456a2da6bb101f29",
+      "parts": [
+        {
+          "page": 12,
+          "rotation": 0,
+          "bbox": [
+            0.122586,
+            0.096535,
+            0.445004,
+            0.252475
+          ],
+          "pixels": "1472dd95dc183b5ae11b73dcdef8c84afd3adc97750164cf92ff7395c84cd3be",
+          "size": [
+            384,
+            252
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "R21",
+      "number": 1,
+      "sha": "55d0945516d0ffa2cf38345586c6a665e64916adc3b43417d5f6cf254a47ba85",
+      "parts": [
+        {
+          "page": 3,
+          "rotation": 0,
+          "bbox": [
+            0.171285,
+            0.313738,
+            0.828715,
+            0.550743
+          ],
+          "pixels": "de43c867671a5da60ee03abe4d1a255690818042cc38fa7e28fa2bc0e5bae76b",
+          "size": [
+            783,
+            383
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "R23",
+      "number": 1,
+      "sha": "dbdcd710244c5134cf17b0be46c542da38190575da0fdfab592c6eda3d42c866",
+      "parts": [
+        {
+          "page": 4,
+          "rotation": 0,
+          "bbox": [
+            0.209244,
+            0.301361,
+            0.790756,
+            0.52104
+          ],
+          "pixels": "a82e72844bc1d4b78a4c25aa9ca870e0b497d7a42d92ca5db142506dfc880526",
+          "size": [
+            692,
+            355
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "R23",
+      "number": 7,
+      "sha": "dbdcd710244c5134cf17b0be46c542da38190575da0fdfab592c6eda3d42c866",
+      "parts": [
+        {
+          "page": 12,
+          "rotation": 0,
+          "bbox": [
+            0.531092,
+            0.097153,
+            0.901681,
+            0.279084
+          ],
+          "pixels": "179ddc1c74f6336438bc783aa4f039002c986dfc29a52d48552cdad92eba576a",
+          "size": [
+            441,
+            294
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "R23",
+      "number": 8,
+      "sha": "dbdcd710244c5134cf17b0be46c542da38190575da0fdfab592c6eda3d42c866",
+      "parts": [
+        {
+          "page": 13,
+          "rotation": 0,
+          "bbox": [
+            0.089076,
+            0.079208,
+            0.910924,
+            0.532178
+          ],
+          "pixels": "5c4c844a9321fc495d062a99ab12848232df37cf276c43431d91c93ee0d2d7c8",
+          "size": [
+            978,
+            732
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "R27",
+      "number": 1,
+      "sha": "c05fcac751cb54c418362deb56b3c42b6b2eee01ebe1e2e10aa50b2b78c17cfe",
+      "parts": [
+        {
+          "page": 3,
+          "rotation": 0,
+          "bbox": [
+            0.094118,
+            0.068688,
+            0.905882,
+            0.552599
+          ],
+          "pixels": "04a842a0a63bf1f76097270162eaf8b6b21cc939ebceecae483cc6e385d3f1ff",
+          "size": [
+            966,
+            782
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "R27",
+      "number": 4,
+      "sha": "c05fcac751cb54c418362deb56b3c42b6b2eee01ebe1e2e10aa50b2b78c17cfe",
+      "parts": [
+        {
+          "page": 7,
+          "rotation": 0,
+          "bbox": [
+            0.089076,
+            0.67203,
+            0.47395,
+            0.774134
+          ],
+          "pixels": "fb349de3d30c0c9e33f74a83bf1f7a3e04cd7eb53346dea09e65a1a6a25c2188",
+          "size": [
+            458,
+            165
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "R29",
+      "number": 4,
+      "sha": "68859fc960bd479b0ad35fdc37e79274762ff8a0ffbc595aae762ab1a2f79553",
+      "parts": [
+        {
+          "page": 7,
+          "rotation": 0,
+          "bbox": [
+            0.520168,
+            0.328589,
+            0.912605,
+            0.806312
+          ],
+          "pixels": "e6ffb0942575dede457454fcd56b97a377d86b538fe06f37280ea1c19bc227a1",
+          "size": [
+            467,
+            772
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "R31",
+      "number": 4,
+      "sha": "3dd32d54f64751ea98da96e25e3dc6f5c5ff29b2a0237c2ad13a2d7d106e7a80",
+      "parts": [
+        {
+          "page": 8,
+          "rotation": 0,
+          "bbox": [
+            0.213445,
+            0.637376,
+            0.789076,
+            0.887995
+          ],
+          "pixels": "cd3691ec1b2d69982de49cbc99d24cecc21b642b082d99b3ebafb879ff91ae72",
+          "size": [
+            685,
+            405
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "R36",
+      "number": 4,
+      "sha": "c6dbaa0d9a79670fa79603e55cc49773814bcf693f74b77bd72e405fa42625d0",
+      "parts": [
+        {
+          "page": 6,
+          "rotation": 0,
+          "bbox": [
+            0.163728,
+            0.068688,
+            0.836272,
+            0.282178
+          ],
+          "pixels": "c107a65e8296083c67515359e49edbbdab1bc043410a2cf4226a1019b157a223",
+          "size": [
+            801,
+            345
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "R39",
+      "number": 3,
+      "sha": "fe95e876d2b2e2ad4d1a1313ebdb7ad19f9be5723cb23b43cab50a6a546a4d43",
+      "parts": [
+        {
+          "page": 7,
+          "rotation": 0,
+          "bbox": [
+            0.090756,
+            0.566832,
+            0.477311,
+            0.720297
+          ],
+          "pixels": "b2db4b2764574ac9722b5993cbd86d5ed0f61d27809fa56f26b42868bb18c268",
+          "size": [
+            460,
+            248
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "P05f694df06bb579e",
+      "number": 1,
+      "sha": "05f694df06bb579ed5acccdbc2e9ef2e81315728658075e9f332127ec2870ddd",
+      "parts": [
+        {
+          "page": 4,
+          "rotation": 0,
+          "bbox": [
+            0.162185,
+            0.696782,
+            0.405882,
+            0.879332
+          ],
+          "pixels": "c8f68fd792b0ffdc84601adc63f310e908db6680e63b9e2ca86947fca074d367",
+          "size": [
+            290,
+            295
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "P05f694df06bb579e",
+      "number": 6,
+      "sha": "05f694df06bb579ed5acccdbc2e9ef2e81315728658075e9f332127ec2870ddd",
+      "parts": [
+        {
+          "page": 7,
+          "rotation": 0,
+          "bbox": [
+            0.52437,
+            0.066832,
+            0.911765,
+            0.189356
+          ],
+          "pixels": "a867cefceb40d7b7ca74ca4e96310cbd5b6f1a82f1b08852d6ee9c5cd4b5b900",
+          "size": [
+            461,
+            198
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "P05f694df06bb579e",
+      "number": 7,
+      "sha": "05f694df06bb579ed5acccdbc2e9ef2e81315728658075e9f332127ec2870ddd",
+      "parts": [
+        {
+          "page": 7,
+          "rotation": 0,
+          "bbox": [
+            0.536134,
+            0.41151,
+            0.896639,
+            0.711634
+          ],
+          "pixels": "7fabcfc06feca21e8dd8e703eb489be10ce3ebc84d49e1962fd9c2a56dbeac12",
+          "size": [
+            429,
+            485
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "P05f694df06bb579e",
+      "number": 9,
+      "sha": "05f694df06bb579ed5acccdbc2e9ef2e81315728658075e9f332127ec2870ddd",
+      "parts": [
+        {
+          "page": 8,
+          "rotation": 0,
+          "bbox": [
+            0.539496,
+            0.423886,
+            0.893277,
+            0.63552
+          ],
+          "pixels": "c3400c9989f07e35e711f48d50b3e67200e7ffc70c6f6f85f9d0e024d8404441",
+          "size": [
+            421,
+            342
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "P05f694df06bb579e",
+      "number": 12,
+      "sha": "05f694df06bb579ed5acccdbc2e9ef2e81315728658075e9f332127ec2870ddd",
+      "parts": [
+        {
+          "page": 10,
+          "rotation": 0,
+          "bbox": [
+            0.110084,
+            0.155322,
+            0.457983,
+            0.35396
+          ],
+          "pixels": "9b6a62e0c1dbceef74c0777b444867c3c282a515f236b9151097ffcaa0d4263f",
+          "size": [
+            414,
+            321
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "P161db317fbe2dbac",
+      "number": 1,
+      "sha": "161db317fbe2dbac3f2883e66e1423a8e7b5097f82f769c20ca548062f984b3d",
+      "parts": [
+        {
+          "page": 6,
+          "rotation": 0,
+          "bbox": [
+            0.097479,
+            0.289604,
+            0.476471,
+            0.425743
+          ],
+          "pixels": "8241074cb4776c80edd77f274909832a474c98676a460379d273c06cd32ff08a",
+          "size": [
+            451,
+            220
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "P161db317fbe2dbac",
+      "number": 2,
+      "sha": "161db317fbe2dbac3f2883e66e1423a8e7b5097f82f769c20ca548062f984b3d",
+      "parts": [
+        {
+          "page": 9,
+          "rotation": 0,
+          "bbox": [
+            0.089916,
+            0.074257,
+            0.910084,
+            0.371287
+          ],
+          "pixels": "4e48d7a826d35fb253f80520cb27e201adec6365132af90e61b85edb476b80d5",
+          "size": [
+            976,
+            480
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "P161db317fbe2dbac",
+      "number": 3,
+      "sha": "161db317fbe2dbac3f2883e66e1423a8e7b5097f82f769c20ca548062f984b3d",
+      "parts": [
+        {
+          "page": 12,
+          "rotation": 0,
+          "bbox": [
+            0.529412,
+            0.652228,
+            0.905042,
+            0.879332
+          ],
+          "pixels": "049f80fc44540d3edacdc05188ee8f53774773d382b7570328439b53e87e1f2f",
+          "size": [
+            447,
+            367
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "P161db317fbe2dbac",
+      "number": 4,
+      "sha": "161db317fbe2dbac3f2883e66e1423a8e7b5097f82f769c20ca548062f984b3d",
+      "parts": [
+        {
+          "page": 13,
+          "rotation": 0,
+          "bbox": [
+            0.092437,
+            0.068069,
+            0.477311,
+            0.284653
+          ],
+          "pixels": "6f5defdf07050b214544e8b83a56b59d81a82a86351682beb8a8e1b234b299e6",
+          "size": [
+            458,
+            350
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "P161db317fbe2dbac",
+      "number": 5,
+      "sha": "161db317fbe2dbac3f2883e66e1423a8e7b5097f82f769c20ca548062f984b3d",
+      "parts": [
+        {
+          "page": 13,
+          "rotation": 0,
+          "bbox": [
+            0.098319,
+            0.354579,
+            0.471429,
+            0.587871
+          ],
+          "pixels": "15ace5dd97b6226460edbc0e726f35a766d57453390a66396424e237696a8eb7",
+          "size": [
+            444,
+            377
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "P177fa804b4c56be0",
+      "number": 2,
+      "sha": "177fa804b4c56be0348e14cf27668d1fa14e07ce6a5553574feffca95f5efcd5",
+      "parts": [
+        {
+          "page": 3,
+          "rotation": 0,
+          "bbox": [
+            0.15042,
+            0.732054,
+            0.852101,
+            0.905322
+          ],
+          "pixels": "a00c918cc2c1327795f13559dbe4b31639703e4e6fcfdfbf11b72bc85a469b43",
+          "size": [
+            835,
+            280
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "P177fa804b4c56be0",
+      "number": 3,
+      "sha": "177fa804b4c56be0348e14cf27668d1fa14e07ce6a5553574feffca95f5efcd5",
+      "parts": [
+        {
+          "page": 4,
+          "rotation": 0,
+          "bbox": [
+            0.547059,
+            0.772896,
+            0.885714,
+            0.886757
+          ],
+          "pixels": "672ce845e09d6a6a3c86c12feaf26b68cf592e9d6da451c083a6c9a7344a8a6f",
+          "size": [
+            403,
+            184
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "P1a6a9fb982cb3e86",
+      "number": 1,
+      "sha": "1a6a9fb982cb3e86823c92e4913b0f0dd28dd566bbc14d38cd1066f880a695dd",
+      "parts": [
+        {
+          "page": 4,
+          "rotation": 0,
+          "bbox": [
+            0.120168,
+            0.649134,
+            0.880672,
+            0.886139
+          ],
+          "pixels": "a47207be6a7326a14ae08ee839365bd43f56fc6562413e13a4a9b97f1bff62b8",
+          "size": [
+            905,
+            383
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "P1a6a9fb982cb3e86",
+      "number": 4,
+      "sha": "1a6a9fb982cb3e86823c92e4913b0f0dd28dd566bbc14d38cd1066f880a695dd",
+      "parts": [
+        {
+          "page": 9,
+          "rotation": 0,
+          "bbox": [
+            0.519328,
+            0.39047,
+            0.915966,
+            0.590965
+          ],
+          "pixels": "81328f2615d15ca974c773dde9b00d4e48bc5245d3c0103a4eb51237b286ee48",
+          "size": [
+            472,
+            324
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "P6036e8d045e9b9f3",
+      "number": 2,
+      "sha": "6036e8d045e9b9f36265c6b09e9dc5dce4fd360aa6d1385425a6639c52f8f750",
+      "parts": [
+        {
+          "page": 8,
+          "rotation": 0,
+          "bbox": [
+            0.523529,
+            0.173267,
+            0.909244,
+            0.397277
+          ],
+          "pixels": "da31d1e6303ea9554074b78e726b0a0184d18a8820a31b01ce9b0ee6f91102c6",
+          "size": [
+            459,
+            362
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "P6036e8d045e9b9f3",
+      "number": 3,
+      "sha": "6036e8d045e9b9f36265c6b09e9dc5dce4fd360aa6d1385425a6639c52f8f750",
+      "parts": [
+        {
+          "page": 9,
+          "rotation": 0,
+          "bbox": [
+            0.081513,
+            0.069926,
+            0.919328,
+            0.227104
+          ],
+          "pixels": "b2b4998222bcb5380828ceefda13aab690db0a453522118a2dcb070a4fab87e1",
+          "size": [
+            997,
+            254
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "P6036e8d045e9b9f3",
+      "number": 4,
+      "sha": "6036e8d045e9b9f36265c6b09e9dc5dce4fd360aa6d1385425a6639c52f8f750",
+      "parts": [
+        {
+          "page": 9,
+          "rotation": 0,
+          "bbox": [
+            0.086555,
+            0.279084,
+            0.914286,
+            0.430693
+          ],
+          "pixels": "e2635fac86201f23504b7df2a4e13ee1c58ab16da32e557db54c4d4cbaa1787e",
+          "size": [
+            985,
+            245
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "P73d72fbea25ff148",
+      "number": 3,
+      "sha": "73d72fbea25ff1480948d10e354f228654f3bb882f21bd9043ac996ea022ba83",
+      "parts": [
+        {
+          "page": 4,
+          "rotation": 0,
+          "bbox": [
+            0.086555,
+            0.391089,
+            0.481513,
+            0.810644
+          ],
+          "pixels": "51855ce761af7d19457cd3a18c0658bac4c99c7bbb7b35c45bec43e4441f6f20",
+          "size": [
+            470,
+            678
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "P9d6a09f46bcead50",
+      "number": 1,
+      "sha": "9d6a09f46bcead5020f7cd26e7b85b1a376098a77d030e3b21d7124aae5f66da",
+      "parts": [
+        {
+          "page": 5,
+          "rotation": 0,
+          "bbox": [
+            0.12605,
+            0.206683,
+            0.87395,
+            0.454208
+          ],
+          "pixels": "f85690400e5fedca49d16e9e702e97a43bad76ee502f067488dd58eb4cc9e512",
+          "size": [
+            890,
+            400
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "P9d6a09f46bcead50",
+      "number": 3,
+      "sha": "9d6a09f46bcead5020f7cd26e7b85b1a376098a77d030e3b21d7124aae5f66da",
+      "parts": [
+        {
+          "page": 7,
+          "rotation": 0,
+          "bbox": [
+            0.089916,
+            0.068688,
+            0.910084,
+            0.39604
+          ],
+          "pixels": "d8e525d31f0e7ebf5fb30d3b954062d3c740eef6c6ce67d49ae0f3ab4be52d0a",
+          "size": [
+            976,
+            529
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "P9ee06506e452f985",
+      "number": 1,
+      "sha": "9ee06506e452f985cf7d449de2e17f87432b8d5ff44063b6bd354d831cd75bf5",
+      "parts": [
+        {
+          "page": 4,
+          "rotation": 0,
+          "bbox": [
+            0.084034,
+            0.295173,
+            0.483193,
+            0.483911
+          ],
+          "pixels": "7fad5709a0c1cb464d7d48f58046e311b3531b3b6128a52c4c9754475c06a043",
+          "size": [
+            475,
+            305
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "Pb1f9d0325e12dac6",
+      "number": 3,
+      "sha": "b1f9d0325e12dac6f6797549cc8fc03f596903e6dbe6baa57716e8d84187f866",
+      "parts": [
+        {
+          "page": 5,
+          "rotation": 0,
+          "bbox": [
+            0.122689,
+            0.069926,
+            0.877311,
+            0.725866
+          ],
+          "pixels": "c3af8b0ffc53c947983a5447b551e96d0a2600dbd3b0d752d9d6d5f8c059cd3e",
+          "size": [
+            898,
+            1060
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "Pb1f9d0325e12dac6",
+      "number": 6,
+      "sha": "b1f9d0325e12dac6f6797549cc8fc03f596903e6dbe6baa57716e8d84187f866",
+      "parts": [
+        {
+          "page": 14,
+          "rotation": 0,
+          "bbox": [
+            0.531933,
+            0.136139,
+            0.89916,
+            0.340347
+          ],
+          "pixels": "e67df9e208ae4bd59b09eaefffd88f78ff24a872a08da4f0bae053121525d448",
+          "size": [
+            437,
+            330
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "Pb1f9d0325e12dac6",
+      "number": 7,
+      "sha": "b1f9d0325e12dac6f6797549cc8fc03f596903e6dbe6baa57716e8d84187f866",
+      "parts": [
+        {
+          "page": 14,
+          "rotation": 0,
+          "bbox": [
+            0.532773,
+            0.409035,
+            0.9,
+            0.616337
+          ],
+          "pixels": "a0bfa3c32e8d6dabec97cbf2810d6c820617614dc45cbac33ce8a14906e5df47",
+          "size": [
+            437,
+            335
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "Pc978ec25f35ddc4d",
+      "number": 1,
+      "sha": "c978ec25f35ddc4d1fbd9b4a8478963e7536f91de5775d60fae3e021ece6d3da",
+      "parts": [
+        {
+          "page": 3,
+          "rotation": 0,
+          "bbox": [
+            0.146218,
+            0.43255,
+            0.854622,
+            0.644183
+          ],
+          "pixels": "aaa0f1fd43af3741541f9debdaf283e56dbabc1cde099b2933c1d62876787ccb",
+          "size": [
+            843,
+            342
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "Pcd9cd268669926b1",
+      "number": 8,
+      "sha": "cd9cd268669926b145ce5e87fc6d5717cf9612295431b8f444e2b4fba13717ae",
+      "parts": [
+        {
+          "page": 10,
+          "rotation": 0,
+          "bbox": [
+            0.521008,
+            0.331683,
+            0.911765,
+            0.504332
+          ],
+          "pixels": "11cae950b1bc1db61eaaa0ff8356844528d9db5df18212b5bc7a83ede3174b1f",
+          "size": [
+            465,
+            279
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "Pce881e6b1980a3ce",
+      "number": 2,
+      "sha": "ce881e6b1980a3cefa3cb6454b5230343fb217e3076bdc452041a093229e9dfa",
+      "parts": [
+        {
+          "page": 4,
+          "rotation": 0,
+          "bbox": [
+            0.138655,
+            0.558168,
+            0.862185,
+            0.631188
+          ],
+          "pixels": "96f7070b646b523714dd5c7237811e725d4772fa313a1bfe6bdb62d84243f059",
+          "size": [
+            861,
+            118
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "Pce881e6b1980a3ce",
+      "number": 6,
+      "sha": "ce881e6b1980a3cefa3cb6454b5230343fb217e3076bdc452041a093229e9dfa",
+      "parts": [
+        {
+          "page": 11,
+          "rotation": 0,
+          "bbox": [
+            0.10084,
+            0.155322,
+            0.90084,
+            0.636757
+          ],
+          "pixels": "6ec4bfa436552ebe6fbceb44d7575294ec7661a8aeb05cbd84835036e3a56316",
+          "size": [
+            952,
+            778
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "Pce881e6b1980a3ce",
+      "number": 7,
+      "sha": "ce881e6b1980a3cefa3cb6454b5230343fb217e3076bdc452041a093229e9dfa",
+      "parts": [
+        {
+          "page": 11,
+          "rotation": 0,
+          "bbox": [
+            0.105042,
+            0.707302,
+            0.896639,
+            0.94245
+          ],
+          "pixels": "1e3cdc396039255b9aaf28643aff7eba264accb9e3d324be141e1719f04b9aa5",
+          "size": [
+            942,
+            380
+          ],
+          "adjusted": false
+        },
+        {
+          "page": 12,
+          "rotation": 0,
+          "bbox": [
+            0.091597,
+            0.068688,
+            0.913445,
+            0.315594
+          ],
+          "pixels": "5a8c7fadb9ce970069de0f1fcc744035dbc3e0129bab4a8c1c248a005d4fb01d",
+          "size": [
+            978,
+            399
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "Pce881e6b1980a3ce",
+      "number": 8,
+      "sha": "ce881e6b1980a3cefa3cb6454b5230343fb217e3076bdc452041a093229e9dfa",
+      "parts": [
+        {
+          "page": 12,
+          "rotation": 0,
+          "bbox": [
+            0.114286,
+            0.519183,
+            0.886555,
+            0.750619
+          ],
+          "pixels": "f30e494d94feae52c91a903aa0b9d5ed3113f9bc4175e2591759c5db7e39336c",
+          "size": [
+            919,
+            374
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "Pe7620107b8a7e6be",
+      "number": 1,
+      "sha": "e7620107b8a7e6be3e373e011f605f27d16a23f906adfe154838e3be8d9d85d1",
+      "parts": [
+        {
+          "page": 4,
+          "rotation": 0,
+          "bbox": [
+            0.137815,
+            0.066832,
+            0.897479,
+            0.261139
+          ],
+          "pixels": "7bc3f758fe3cfa2dda5aba7f88a940cb3bd5a614e4b7bd732ef6c324b4bcee65",
+          "size": [
+            904,
+            314
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "Pf43060ff63f54783",
+      "number": 1,
+      "sha": "f43060ff63f5478383bf86d81d313e7ba2926cb4f1e6dfa4bd4e6696ceb13932",
+      "parts": [
+        {
+          "page": 4,
+          "rotation": 0,
+          "bbox": [
+            0.086555,
+            0.451114,
+            0.913445,
+            0.691213
+          ],
+          "pixels": "4d3a8fad42f43331debaecb5f9a29d6365897b14d628c4c5d39826a791c8a2fd",
+          "size": [
+            984,
+            388
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "Pf43060ff63f54783",
+      "number": 2,
+      "sha": "f43060ff63f5478383bf86d81d313e7ba2926cb4f1e6dfa4bd4e6696ceb13932",
+      "parts": [
+        {
+          "page": 5,
+          "rotation": 0,
+          "bbox": [
+            0.081513,
+            0.610149,
+            0.913445,
+            0.770421
+          ],
+          "pixels": "2e3c0ce49ecb19be3577f3ff3a05a8be7cb72527c5c6f3316c31b3347262d1a0",
+          "size": [
+            990,
+            259
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "Pf43060ff63f54783",
+      "number": 3,
+      "sha": "f43060ff63f5478383bf86d81d313e7ba2926cb4f1e6dfa4bd4e6696ceb13932",
+      "parts": [
+        {
+          "page": 12,
+          "rotation": 0,
+          "bbox": [
+            0.096639,
+            0.436881,
+            0.904202,
+            0.88552
+          ],
+          "pixels": "fc189acbd52871908eaf07f320277135ee17490da68c0dfc07ae88d58f3c44da",
+          "size": [
+            961,
+            725
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "Pf6656308bc1dd843",
+      "number": 2,
+      "sha": "f6656308bc1dd84321ad45de16b3a23a0d87cb85c940f943d33978222d46eebf",
+      "parts": [
+        {
+          "page": 4,
+          "rotation": 0,
+          "bbox": [
+            0.515126,
+            0.587871,
+            0.920168,
+            0.694926
+          ],
+          "pixels": "6bbfd28249a24175c6d05f31cf476896e71e452b251f86bf06d736f4850e46da",
+          "size": [
+            482,
+            173
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "Pf6656308bc1dd843",
+      "number": 6,
+      "sha": "f6656308bc1dd84321ad45de16b3a23a0d87cb85c940f943d33978222d46eebf",
+      "parts": [
+        {
+          "page": 9,
+          "rotation": 0,
+          "bbox": [
+            0.093277,
+            0.075495,
+            0.47395,
+            0.499381
+          ],
+          "pixels": "d456a5fb70843775e23287dd7d4727229bb43511635755698c34a6ab72158bff",
+          "size": [
+            453,
+            685
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "Pf6656308bc1dd843",
+      "number": 7,
+      "sha": "f6656308bc1dd84321ad45de16b3a23a0d87cb85c940f943d33978222d46eebf",
+      "parts": [
+        {
+          "page": 10,
+          "rotation": 0,
+          "bbox": [
+            0.114286,
+            0.07797,
+            0.885714,
+            0.435025
+          ],
+          "pixels": "fca2f12cbbb14bad6bb78ea7848ca6cef6fe2812ab886bc148f17769226ed340",
+          "size": [
+            918,
+            577
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "Pf6656308bc1dd843",
+      "number": 8,
+      "sha": "f6656308bc1dd84321ad45de16b3a23a0d87cb85c940f943d33978222d46eebf",
+      "parts": [
+        {
+          "page": 12,
+          "rotation": 0,
+          "bbox": [
+            0.094958,
+            0.07797,
+            0.473109,
+            0.494431
+          ],
+          "pixels": "9854534469c90763f35f1908912cabcd7b1bf9badda74df8bad43aa194553b65",
+          "size": [
+            450,
+            673
+          ],
+          "adjusted": false
+        }
+      ]
+    },
+    {
+      "paper": "Pf739dff33dd2489f",
+      "number": 5,
+      "sha": "f739dff33dd2489f98e571c36c619d2573daba9e4864ece73444296fee32432a",
+      "parts": [
+        {
+          "page": 13,
+          "rotation": 0,
+          "bbox": [
+            0.52521,
+            0.21349,
+            0.907563,
+            0.366337
+          ],
+          "pixels": "a5ab25265a848578532249c9a0d3aca18ee562d297d76672e0425a4e3e90e402",
+          "size": [
+            455,
+            247
+          ],
+          "adjusted": false
+        }
+      ]
+    }
+  ]
+}

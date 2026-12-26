@@ -355,7 +355,7 @@ def enrich(root, dry_run=False, strict=True):
         return {**report, **result}
 
 
-def trail(lib, paper):
+def trail(lib, paper, *, claim=None, question="", target=None):
     row = next(published(lib, "对读", paper), None)
     if not row:
         raise ValueError("当前版本没有该论文的跨章节对读。用 learn --paper 查看候选位置。")
@@ -370,7 +370,13 @@ def trail(lib, paper):
                 raise ValueError("跨章节来源异常 " + uid)
             refs.append({"编号": uid, "位置": src["loc"], "PDF页": [src["first"], src["last"]]})
         links.append({"章节": part["section"], "读法": part["focus"], "依据": part["basis"], "原文": refs})
+    from claim_links import links as claim_links
+    pending = [a["章节"] for a in links if not a["原文"]]
     return {
+        "主张回查": claim_links(lib,paper,question,claim=claim,target=target),
+        "未定位章节": pending,
+        "阅读路径": "理论分析" if any(a["章节"]=="理论分析" for a in links) else "实验",
+        "边界": "未定位只说明索引缺口，不能推断原文没有该章节。" if pending else "按章节定位的候选须复核。",
         "版本": lib.version,
         "论文编号": paper,
         "对读编号": row["uid"],
@@ -454,8 +460,10 @@ def pending_notes(lib, only=None):
                     "图表线索": list(dict.fromkeys(re.findall(r"[图表]\s*\d+", rec["text"]))),
                 }
             )
+        from chart_registry import candidates
         results.append(
             {
+                "待核图表目录": candidates(lib.root/doc["path"]),
                 "论文编号": k,
                 "原件": str(lib.root / doc["path"]),
                 "文献SHA256": doc["sha256"],

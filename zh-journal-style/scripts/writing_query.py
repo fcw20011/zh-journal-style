@@ -206,6 +206,13 @@ def table_search(lib, query, paper=None, top=3, mode="hybrid", number=None, hint
         )
         if len(results) >= top:
             break
+    from chart_registry import registered_tables
+    if len(results)<top:
+        for item in registered_tables(lib,query,paper,number):
+            if different and item["论文编号"] in seen: continue
+            results.append(item)
+            seen.add(item["论文编号"])
+            if len(results)>=top: break
     return {
         "版本": lib.version,
         "结果": results,
@@ -289,7 +296,7 @@ def paired_sections(lib, q, task, others, paper, top, preferred):
     return found
 
 
-def extra_context(lib, q, task, others, paper, purpose, top, mode, hints, plots, chapters):
+def extra_context(lib, q, task, others, paper, purpose, top, mode, hints, plots, chapters, project=None, disabled=()):
     include_tables = bool(
         re.search("表[格头注题]|三线表|图表|表内|表中", q)
         or (task == "实验" and (hints or re.search("多组|消融|读数|分母|报数", q)))
@@ -331,7 +338,7 @@ def extra_context(lib, q, task, others, paper, purpose, top, mode, hints, plots,
         "同篇对照": pairs,
         "对照章节原文": comparisons,
         "表格": tables,
-        "个人偏好": profile(lib.root, scopes_for(q, task, plots)),
+        "个人偏好": profile(lib.root, scopes_for(q, task, plots), query=q, project=project, disabled=disabled),
     }
 
 
