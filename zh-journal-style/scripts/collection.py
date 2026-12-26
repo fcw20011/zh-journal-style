@@ -108,7 +108,7 @@ class Collection:
         return result
 
     def search(self, query, section=None, paper=None, kind="笔记", move=None, top=3,
-               mode="hybrid", journal=JOURNAL, paper_type=RESEARCH):
+               mode="hybrid", journal=JOURNAL, paper_type=RESEARCH, rank_by="diverse"):
         words = list(dict.fromkeys(tokens(query)))[:128]
         if not words:
             raise ValueError("请描述一个具体的写作问题。")
@@ -159,7 +159,7 @@ class Collection:
 
         def fetch(n):
             return decode(self.db.execute(SELECT_ROW + ACTIVE + " WHERE u.n=?", (n,)).fetchone())
-        return fuse(ranks, fetch, paper, kind, top, mode)
+        return fuse(ranks, fetch, paper, kind, top, mode, rank_by)
 
     def summary(self):
         query = """SELECT d.journal,d.category,count(*) FROM documents d

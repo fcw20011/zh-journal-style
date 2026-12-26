@@ -56,6 +56,17 @@ if (-not (Test-Path -LiteralPath (Join-Path $source 'SKILL.md') -PathType Leaf))
 
 将以下示例发给 Codex。可以直接粘贴一段文字，也可以在打开稿件目录后给出文件名、处理范围和期望的输出。
 
+### 个人版常用请求
+
+| 要做什么 | 可直接发送的请求 |
+|---|---|
+| [精简实验](zh-journal-style/references/experiments.md) | 用 `$zh-journal-style` 对照表格改写实验段。正文只保留能说明选择的读数，写清分组例外。只给改后正文。 |
+| [减少图中文字](zh-journal-style/references/figures.md) | 用 `$zh-journal-style` 找本地研究论文的同类架构图。说明哪些框可以换成图标和箭头，哪些条件必须保留。先分析，不改文件。 |
+| [核对证据](zh-journal-style/references/evidence.md) | 用 `$zh-journal-style` 对照原始记录，查清哪些指标按帧统计，哪些按语句统计。标出结果、分母和例外对应的行号。 |
+| [逐项复审](zh-journal-style/references/revision.md) | 用 `$zh-journal-style` 对读底稿、新稿和上轮意见。逐项说明证据和未解决的问题，再核对摘要、图注与结论。 |
+
+[本地检索指南](zh-journal-style/references/retrieval.md)介绍如何查写作笔记、原文与图表。第 2 版新增 16 篇研究论文的实验案例随技能保存，按原件与索引核对后参与检索。案例只用于学习写法。执行 `journal.py --root 写作库路径 evaluate` 可分别查看检索命中情况和改稿检查结果。
+
 ### 试改一段实验结果
 
 用下面的虚构数据试用，无需准备文件。

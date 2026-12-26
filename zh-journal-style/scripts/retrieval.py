@@ -9,6 +9,8 @@ from pathlib import Path
 
 from corpus import where, sha, inputs, prepare, load_json, partition
 from papers import compact
+from ingest import KINDS as KINDS
+from measurements import changes as changes, measurement_changes as measurement_changes
 from vectors import Encoder, embed, DIMS, SCHEMA
 import numpy as np
 import faiss
@@ -20,7 +22,6 @@ K = 60
 # three weak ones. Keep the wider rank smoothing for full-text and vector search.
 NOTE_K = 5
 DEPTH = 50
-KINDS = ("笔记", "结构", "精读", "证据", "规则", "原文", "全部")
 
 
 def tokens(text):
@@ -84,7 +85,7 @@ def eligible(rec, section, paper, kind, move):
             and (not move or move in rec["moves"]))
 
 
-def fuse(ranks, fetch, paper, kind, top, mode):
+def fuse(ranks, fetch, paper, kind, top, mode, rank_by="diverse"):
     smoothing = NOTE_K if mode == "hybrid" and kind not in ("原文", "全部") else K
     hits = []
     for i, contributions in ranks.items():
@@ -94,7 +95,7 @@ def fuse(ranks, fetch, paper, kind, top, mode):
         score = sum(1/(smoothing+rank) for rank in contributions.values())
         hits.append(dict(r, score=round(score, 8), ranks=contributions, source=locate(r)))
     hits.sort(key=lambda v: (-v["score"], v["uid"]))
-    if not paper:
+    if not paper and rank_by == "diverse":
         seen, unique, extra = set(), [], []
         for row in hits:
             (extra if row["paper"] in seen else unique).append(row)
@@ -155,7 +156,7 @@ class Library:
         if set(self.indexes) != {"text", "logic"}:
             raise ValueError("未找到内容和意图两组向量")
 
-    def search(self, query, section=None, paper=None, kind="笔记", move=None, top=5, mode="hybrid"):
+    def search(self, query, section=None, paper=None, kind="笔记", move=None, top=5, mode="hybrid", rank_by="diverse"):
         words = list(dict.fromkeys(tokens(query)))[:128]
         if not words:
             raise ValueError("请描述一个具体的写作问题。")
@@ -185,7 +186,7 @@ class Library:
                     if rank > DEPTH:
                         break
                     ranks[i]["内容" if field == "text" else "意图"] = rank
-        return fuse(ranks, self.units.__getitem__, paper, kind, top, mode)
+        return fuse(ranks, self.units.__getitem__, paper, kind, top, mode, rank_by)
 
     def show(self, uid):
         i = self.uids[uid]
@@ -230,52 +231,3 @@ class Library:
             if best:
                 matches.append({"来源": locate(row), "连续字符数": len(best), "片段开头": best[:32]})
         return sorted(matches, key=lambda x: -x["连续字符数"])
-
-
-_BOUNDS = {
-    "不超过": "≤", "不大于": "≤", "至多": "≤", "<=": "≤", "≤": "≤",
-    "不少于": "≥", "不小于": "≥", "不低于": "≥", "至少": "≥", ">=": "≥", "≥": "≥",
-    "大于": ">", "超过": ">", "高于": ">", ">": ">",
-    "小于": "<", "低于": "<", "少于": "<", "不足": "<", "<": "<",
-}
-_MEASURE = re.compile(
-    r"(?:(?P<bound>" + "|".join(map(re.escape, _BOUNDS)) + r")\s*)?"
-    r"(?<![\d.])(?P<number>[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)(?!\d|\.\d)\s*"
-    r"(?P<unit>个百分点|%|毫秒|微秒|秒|分钟|分贝|赫兹|帧|块|条|段|张|次|位|比特|样本|"
-    r"(?:[kMG]?Hz|[kMG]?B|[kMG]?bit/s|fps|dB|μs|ns|ms|min|s|h)(?![a-zA-Z]))?"
-)
-_UNIT_MAP = {"毫秒": "ms", "秒": "s", "微秒": "μs", "分钟": "min", "分贝": "dB", "赫兹": "Hz"}
-
-
-def measurement_changes(a, b):
-    """Surface changed contexts of retained numeric literals, without judging semantics."""
-    def groups(text):
-        text = unicodedata.normalize("NFKC", text).replace("−", "-").replace(r"\%", "%")
-        text = text.replace(r"\,", "").replace("~", " ").replace("$", "")
-        text = re.sub(r"\\(leq?|geq?)\b", lambda m: "≤" if m[1][0] == "l" else "≥", text)
-        values = defaultdict(Counter)
-        for m in _MEASURE.finditer(text):
-            bound, number, unit = m.groups()
-            key = _BOUNDS.get(bound, "") + number + _UNIT_MAP.get(unit, unit or "")
-            values[number][key] += 1
-        return values
-
-    before, after = groups(a), groups(b)
-    notes = []
-    for number, old in before.items():
-        if number not in after:
-            continue
-        new = after[number]
-        if old.keys() == new.keys():
-            continue
-        if any(v != number for v in set(old) | set(new)):
-            notes.append({"数值": number, "改前": list(old), "改后": list(new)})
-    return notes
-
-
-def changes(a, b):
-    def values(text):
-        t = unicodedata.normalize("NFKC", text).replace(r"\%", "%").replace(r"\,", "").replace("−","-")
-        return Counter(re.findall(r"\\(?:eqref|ref|cite\w*)\{[^}]+\}|\[[0-9,\s–-]+\]|(?:图|表|式)?[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?:%|[a-zA-Z]+)?", t))
-    before, after = values(a), values(b)
-    return {"减少": dict(before-after), "增加": dict(after-before)}

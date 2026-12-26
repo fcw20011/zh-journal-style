@@ -8,12 +8,11 @@ import sqlite3
 import sys
 
 from corpus import CONTEXT, where
-from collection import Collection, filename
 from figures import figures
-from ingest import JOURNAL, RESEARCH, TYPES
+from ingest import JOURNAL, RESEARCH, TYPES, KINDS
 from lint import lint_draft
-from releases import initialize, history, sync, switch, evaluate, edit_rule
-from retrieval import Library, KINDS, build, changes, measurement_changes
+from evidence import outline, evidence, review
+from revision_check import read_text, recheck, style, bibliography, bind_data, draft_diff
 
 
 def default_root():
@@ -25,8 +24,58 @@ def default_root():
     return Path.home() / "Desktop" / "Shop" / "期刊写作库"
 
 
-def emit(value):
-    print(json.dumps(value, ensure_ascii=False, indent=2))
+def emit(value, output=None):
+    content = json.dumps(value, ensure_ascii=False, indent=2)
+    if output is None:
+        print(content)
+    else:
+        with output.open("x", encoding="utf-8", newline="\n") as f:
+            f.write(content + "\n")
+        print("已保存", output)
+
+
+def add_draft_commands(sub):
+    for command, tip in (("outline","列出章节与引用位置"), ("evidence","定位主张、图表、引用及条件"),
+                         ("review","生成含底稿指纹的复核清单"), ("style","从指定的作者样稿统计写作习惯"),
+                         ("recheck","逐项比对改前、改后及原审稿意见")):
+        action = sub.add_parser(command, help=tip)
+        action.add_argument("--out", type=Path, help="另存 UTF-8 JSON，拒绝覆盖已有文件")
+        if command == "style":
+            action.add_argument("samples", type=Path, nargs="+")
+        elif command == "recheck":
+            action.add_argument("before", type=Path)
+            action.add_argument("after", type=Path)
+            action.add_argument("--issues", type=Path, help="与底稿对应的 review JSON")
+        else:
+            action.add_argument("draft", type=Path)
+        if command in ("outline", "evidence"):
+            action.add_argument("--parts", type=Path, nargs="+", default=[],
+                                help="另行指定需要联查的子文件，按论文顺序列出")
+        if command == "evidence":
+            action.add_argument("--bib", type=Path, help="核对明确指定的 BibTeX 文件中的引用键")
+            action.add_argument("--data", type=Path, help="用于核对主文件的 CSV，与 --links 一起使用")
+            action.add_argument("--links", type=Path, help="稿件原句和 CSV 记录的显式绑定 JSON")
+
+
+def draft_command(args):
+    if args.cmd == "style":
+        return style(args.samples)
+    if args.cmd == "recheck":
+        return recheck(args.before, args.after, args.issues)
+    if args.cmd == "evidence":
+        if bool(args.data) != bool(args.links):
+            raise ValueError("--data 与 --links 需同时提供")
+        data = evidence(args.draft, args.parts)
+        if args.bib:
+            bibliography(data, args.bib)
+        if args.data:
+            data["原始数据核对"] = bind_data(args.draft, args.data, args.links)
+        return data
+    if args.cmd == "review":
+        result = review(args.draft)
+        result["体例线索"] = lint_draft(args.draft)
+        return result
+    return outline(args.draft, args.parts)
 
 
 def main():
@@ -34,6 +83,19 @@ def main():
     parser.add_argument("--root", type=Path, default=default_root(), help="期刊写作库目录")
     parser.add_argument("--baseline", action="store_true", help="仅读旧版基准库")
     sub = parser.add_subparsers(dest="cmd", required=True)
+    add_draft_commands(sub)
+    learn = sub.add_parser("learn", help="列出研究型论文的阅读线索，不改动库")
+    learn.add_argument("--paper", help="展开一篇的章节、语言和实验线索")
+    learn.add_argument("--out", type=Path)
+    example = sub.add_parser("examples", help="分栏检索写作笔记、实验对读、原文和配图")
+    example.add_argument("query")
+    example.add_argument("--purpose", choices=("edit", "answer", "survey"), default="edit",
+                         help="改稿、单点答疑、跨论文归纳")
+    example.add_argument("--section", choices=(*CONTEXT, "其他正文"))
+    example.add_argument("--paper")
+    example.add_argument("--mode", choices=("hybrid","bm25"), default="hybrid")
+    example.add_argument("--top",type=int,choices=range(1,11),default=3,metavar="1..10")
+    sub.add_parser("evaluate", help="对照排名策略、案例定位、图文检索和改稿保真样例")
     sub.add_parser("build", help="核对分组并从学习集重建本地索引")
     state = sub.add_parser("status", help="核对原件哈希、分组、数据库及两组向量")
     state.add_argument("--quick", action="store_true", help="增量库仅查询版本目录和上次发布指标")
@@ -72,11 +134,14 @@ def main():
     find.add_argument("--mode", choices=("hybrid", "vector", "bm25"), default="hybrid",
                       help="三路混合，或单独查看两路向量、关键词匹配")
     find.add_argument("--top", type=int, default=3, choices=range(1,21), metavar="1..20")
+    find.add_argument("--rank", choices=("diverse","relevance"), default="diverse",
+                      help="跨论文优先或相关性优先，默认保持旧版顺序")
     find.add_argument("--json", action="store_true")
     fig = sub.add_parser("figures", help="按图题、图形、内容或精读笔记查询第 2 版研究型配图")
     fig.add_argument("query", nargs="?", default="", help="空格分隔多个关键词，须全部命中")
     fig.add_argument("--paper", help="论文编号，如 R23")
     fig.add_argument("--number", type=int, help="图号，如 8")
+    fig.add_argument("--intent", action="store_true", help="将绘图问题展开为图形和特征词，联查同篇提图段落")
     fig.add_argument("--cases", action="store_true", help="只看带原图解读和迁移建议的例图")
     fig.add_argument("--top", type=int, default=3, choices=range(1, 21), metavar="1..20")
     fig.add_argument("--offset", type=int, default=0, help="跳过前 N 幅匹配图")
@@ -85,18 +150,31 @@ def main():
     check = sub.add_parser("check", help="检查 UTF-8 稿件的数字、单位、阈值、引用变化与局部复用")
     check.add_argument("before", type=Path)
     check.add_argument("after", type=Path)
+    check.add_argument("--offline",action="store_true",help="仅用标准库比较两稿，不查语料重合")
     lint = sub.add_parser("lint", help="对单篇 UTF-8 稿件做中文期刊体例快检（标题、公式称谓、结论篇幅、引用与术语）")
     lint.add_argument("draft", type=Path)
     args = parser.parse_args()
+    if args.cmd in ("outline","evidence","review","style","recheck"):
+        emit(draft_command(args), args.out)
+        return
+    if args.cmd == "check" and args.offline:
+        emit({**draft_diff(read_text(args.before), read_text(args.after)),
+              "范围":"未查语料重合。仅比较数字、引用和局部显式上下文，需回查证据。"})
+        return
     if args.cmd == "lint":
         emit(lint_draft(args.draft))
         return
+    from collection import Collection, filename
+    from releases import initialize, history, sync, switch, evaluate, edit_rule
+    from retrieval import Library, build
     root = args.root.resolve()
     if not root.is_dir():
         raise ValueError("未找到写作库目录，请在子命令之前指定 --root")
     if args.cmd == "figures":
         if args.baseline or not filename(root).is_file():
             raise ValueError("查图需要增量写作库，请指定 --root 并去掉 --baseline。离线选图可读 references/figures.md")
+        if args.intent and args.offset:
+            fig.error("--intent 不支持分页，精确关键词分页请去掉 --intent")
         if args.offset < 0 or (args.number is not None and args.number < 1):
             fig.error("图号须为正数，跳过的数量须为非负数")
     if args.baseline and args.cmd not in ("status", "search", "show", "check"):
@@ -133,6 +211,18 @@ def main():
         elif args.cmd == "list":
             fields = ("id","journal","type","file","path","pages","records","source")
             emit([{key:d[key] for key in fields} for d in lib.documents(args.journal, args.paper_type)])
+        elif args.cmd == "learn":
+            from casebook import learn
+            emit(learn(lib, args.paper), args.out)
+        elif args.cmd == "examples":
+            from casebook import examples
+            emit(examples(lib, args.query, args.section, args.paper, args.purpose, args.top, args.mode))
+        elif args.cmd == "evaluate":
+            from evaluation import evaluate_all
+            emit(evaluate_all(lib))
+        elif args.cmd == "figures" and args.intent:
+            from casebook import related_plots
+            emit(related_plots(lib, args.query, args.paper, args.top, args.number, args.cases))
         elif args.cmd == "figures":
             emit(figures(lib, args.query, paper=args.paper, number=args.number, cases=args.cases,
                          top=args.top, offset=args.offset))
@@ -147,7 +237,7 @@ def main():
             elif args.journal not in ("全部", JOURNAL) or args.paper_type not in ("全部", RESEARCH):
                 raise ValueError("基准库仅含信息安全学报的研究型论文")
             found = lib.search(args.query, args.section, args.paper, args.kind, args.move,
-                               args.top, args.mode, **filters)
+                               args.top, args.mode, rank_by=args.rank, **filters)
             if args.json:
                 emit(found)
             elif not found:
@@ -162,9 +252,9 @@ def main():
         elif args.cmd == "check":
             a, b = [f.read_text(encoding="utf-8-sig") for f in (args.before, args.after)]
             matches = lib.overlap(b)
-            emit({"数字及引用变化": changes(a,b), "单位及阈值待复核": measurement_changes(a,b),
+            emit({**draft_diff(a,b),
                   "连续16字符匹配数": len(matches), "前10条": matches[:10],
-                  "范围": "只提示常见单位或阈值写法的变化。需人工复核数值归属、条件和推断强度。重合仅查已入库片段和笔记。"})
+                  "范围": "局部语义提示仅限可配对的显式读数，需人工复核数值归属、条件和推断强度。重合仅查已入库片段和笔记。"})
 
 if __name__ == "__main__":
     try:

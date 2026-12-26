@@ -52,11 +52,12 @@
 
 ## 按图查例
 
-沿用技能入口示例中的 `$python`、`$entry`、`$root`。关键词用空格分隔，多个词须同时命中。先按问题和图形找例子，再查具体图号及原文。加 `--cases` 只看有精读笔记的例图。按作者查用关键词，`--paper` 用库内编号。结果较多时可用 `--top 5 --offset 5` 查看第 6–10 幅。
+沿用技能入口示例中的 `$python`、`$entry`、`$root`。精确检索时关键词用空格分隔，多个词须同时命中。用自然语言描述绘图困难时可加 `--intent`，按[图文联查](retrieval.md#读图与补充新论文)看图形、匹配依据和同篇原文。先按问题和图形找例子，再查具体图号及原文。加 `--cases` 只看有精读笔记的例图。按作者查用关键词，`--paper` 用库内编号。结果较多时可用 `--top 5 --offset 5` 查看第 6–10 幅。
 
 `单栏` 同时查左右栏，`跨栏` 单独筛选。`2x2` 与 `2×2` 等价。`折线图` 与 `柱状图` 分别按“折线与波形”“柱条与直方图”大类查找，具体子类需看原图。
 
 ```powershell
+& $python -B -X utf8 $entry --root $root figures '架构图怎么减少框内文字并用图标表示数据' --intent
 & $python -B -X utf8 $entry --root $root figures '效率与开销 折线' --cases
 & $python -B -X utf8 $entry --root $root figures '参数与消融 2×2' --top 5
 & $python -B -X utf8 $entry --root $root figures --paper R23 --number 7

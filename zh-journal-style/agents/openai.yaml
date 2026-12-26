@@ -1,4 +1,4 @@
 interface:
-  display_name: "中文期刊写作风格"
-  short_description: "参考《信息安全学报》研究型论文，梳理论证、精简表达、设计插图并核对图文证据"
-  default_prompt: "请用 $zh-journal-style 参考《信息安全学报》研究型论文，理清这段文字的逻辑，删去重复解释，保留数据、比较条件和结论边界。"
+  display_name: "中文期刊写作与复审（个人版）"
+  short_description: "参考本地研究型实刊，精简实验叙述与配图，核对论文证据并逐项复审"
+  default_prompt: "请用 $zh-journal-style 结合本地实刊和我的稿件，梳理论证与实验结果，保留关键对照和例外，标明需要核实的证据。"
