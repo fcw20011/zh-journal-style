@@ -11,7 +11,7 @@ description: 面向作者个人的中文研究型论文写作与复审。默认�
 
 ## 按任务选用
 
-先应用[作者偏好](references/author.md)。以本次明确要求和投稿规范为准，不把实刊习惯误作硬性规定。先判断需要修改、诊断还是核实数据。只做局部工作时直接处理受影响的内容，避免启动整稿流程。
+先应用[作者偏好](references/author.md)。有本地库时，`examples` 按任务附带相关偏好，`profile` 可查看全部已确认的本地偏好和默认写法。以本次明确要求和投稿规范为准，不把实刊习惯误作硬性规定。先判断需要修改、诊断还是核实数据。只做局部工作时直接处理受影响的内容，避免启动整稿流程。
 
 | 用户的目标 | 怎么做 |
 |---|---|
@@ -20,7 +20,7 @@ description: 面向作者个人的中文研究型论文写作与复审。默认�
 | 核实数据或参考文献 | 按[证据回查](references/evidence.md)运行 `evidence`，分别核对统计口径、图表、实际引用和原始记录。 |
 | 审稿或回复审稿人 | 读[五个审读视角](references/reviewer.md)。`review` 生成待核线索，再逐项审读。保留不利发现，不预设问题数量。 |
 | 核查改稿是否落实 | 读[逐项复审](references/revision.md)。用 `recheck` 对照底稿、验收条件和新稿。核验后再写回复，未解决项保留到下一轮。 |
-| 学习或归纳实刊 | 读[本地检索](references/retrieval.md)。`learn` 按论文定位，`examples --purpose survey` 跨篇比对。默认排除综述。 |
+| 学习或归纳实刊 | 读[本地检索](references/retrieval.md)。`chain` 看一篇如何从问题走到结论，`learn` 查看定位线索，`examples --purpose survey` 跨篇比对。默认排除综述。 |
 
 ## 组织论证
 
@@ -60,13 +60,17 @@ $entry = Join-Path $HOME '.agents/skills/zh-journal-style/scripts/journal.py'
 & $python -B -X utf8 $entry --root $root examples '统计对象从语句变成帧，怎样交代分母和成功条件？' --section 实验
 & $python -B -X utf8 $entry --root $root search '引言背景如何聚焦到具体难题' --rank relevance
 & $python -B -X utf8 $entry --root $root show R17-004
-& $python -B -X utf8 $entry --root $root figures '语谱图' --cases
+& $python -B -X utf8 $entry --root $root examples '结论怎么写才不照抄摘要？'
+& $python -B -X utf8 $entry --root $root chain R23
+& $python -B -X utf8 $entry --root $root tables '语音消融出现回落，三线表保留什么？'
+& $python -B -X utf8 $entry --root $root figures '架构图文字太多，怎么用图标减字' --intent
 & $python -B -X utf8 $entry --root $root search '计时范围和比较对象如何对应' --section 实验 --kind 原文 --top 3
 & $python -B -X utf8 $entry --root $root lint 'path/to/main.tex'
 ```
 
-- 用 `figures` 按内容或图形查例，用 `search` 查对应正文。第 2 版共标注 396 幅图，查图只返回当前研究型学习集中原件仍匹配的记录。查看 PDF 起页至图题页，避免漏掉跨页分图。详见[按图查例](references/figures.md#按图查例)。
-- `search` 默认混合检索。先读前三条的具体内容，按写作问题与证据类型选例。即使论文主题相近，只有摘要结构相似也不能直接拿来说明正文细节。问题抽象或命中不贴切时，用同一问题分别加 `--mode vector`、`--mode bm25` 对照。若没有直接例证，如实说明。
+- 先判断用户要写哪一节。问题同时提及摘要与结论时，优先核对同一篇的两节原文。多项任务分开查，尤其要把实验结果取舍与结论措辞分开。核对“适用章节”，需要时显式加 `--section`。对读规则与例子见[本地检索](references/retrieval.md)。
+- 用 `figures` 按内容或图形查例，用 `tables` 查表格选例与对应正文，区分图表页和解释段落页。第 2 版共标注 396 幅图，查图只返回当前研究型学习集中原件仍匹配的记录。查看 PDF 起页至图题页，避免漏掉跨页分图。详见[按图查例](references/figures.md#按图查例)。
+- `search` 默认以关键词和向量混合检索通用笔记。查章节、实验、图表和原文优先用 `examples`。先读前三条的具体内容，按写作问题与证据类型选例。即使论文主题相近，只有摘要结构相似也不能直接拿来说明正文细节。问题抽象或命中不贴切时，用同一问题分别加 `--mode vector`、`--mode bm25` 对照。若没有直接例证，如实说明。
 - 增量版默认检索《信息安全学报》研究型论文。指定其他期刊或体裁时，先用 `list` 核实名称，再在 `search` 中加 `--journal 期刊名 --paper-type 研究型`（或 `综述`、`其他`）。仅在需要跨期刊比较时使用 `全部`，分开说明来源。通过 `show` 的 `pdf` 字段定位归档原件。
 - `status --quick` 只查版本目录。正式核验样本前运行 `status`。自动“观察”和 `features` 仅提供片段线索，使用“规则”也要核对适用范围。基准资料在 `信息安全学报/分析结果/研究型论文库`。查全文结构用 `问题索引.md`、`跨章节对读.md` 和结构卡。查检索效果看 `检索验证.md`。统计用语频次须核对学习集完整中文原文，明确统计范围、单位和分母。索引片段不覆盖全文。判断标题层次和图形细节须看 PDF 原页。
 - 区分样本观察、作者偏好与期刊明确要求。单例只说明一种选择，概括共同做法需核对不同论文及适用情形。样本编号与页码放在改稿说明中，勿写进论文充当研究引用。
@@ -76,7 +80,7 @@ $entry = Join-Path $HOME '.agents/skills/zh-journal-style/scripts/journal.py'
 
 用户要求导入或更新论文库时，从 `待导入/期刊名/研究型/` 等目录读取 PDF。先运行 `sync --dry-run` 检查计划。用户只要求预览时在此停止，已要求导入时继续执行 `sync`。报告新增、替换、跳过、隔离、待复核和检索回归情况。不要把待复核文件计为成功。验证和排除材料分别放入 `待导入/验证集/` 与 `待导入/排除/`，不得用作写作例证。
 
-导入成功后用 `learn --paper 编号` 复核章节和图表，新增写法须回查原件。运行 `evaluate` 分开报告排序、案例定位和改稿测试。首次建库使用 `init`，保留已有基准库。新版本可用 `history` 查看，`audit` 复查原件、向量和检索效果。按用户指定的版本号执行 `rollback`。日常查询或写作不触发导入、回滚或重建。若写作库根目录有 `扩建指南.md`，涉及增量维护时按需查阅。
+导入后先看 `learn --pending` 中的待核候选，再用 `learn --paper 编号` 复核章节和图表。核对结构笔记覆盖和图表选例用 `coverage`。用户要求升级已有索引时，先用 `enrich --dry-run` 核对来源，再用 `enrich` 发布随技能提供的[实刊对读](references/retrieval.md#升级和检查)。新增写法须回查原件，未经确认不写入作者偏好。运行 `evaluate` 分开报告排序、案例定位和改稿测试。首次建库使用 `init`，保留已有基准库。新版本可用 `history` 查看，`audit` 复查原件、向量和检索效果。按用户指定的版本号执行 `rollback`。日常查询或写作不触发导入、回滚或重建。若写作库根目录有 `扩建指南.md`，涉及增量维护时按需查阅。
 
 ## 核对与交付
 

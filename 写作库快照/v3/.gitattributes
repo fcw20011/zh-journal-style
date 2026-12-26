@@ -1,0 +1,3 @@
+*.pdf binary
+*.sqlite binary
+SHA256SUMS text eol=lf

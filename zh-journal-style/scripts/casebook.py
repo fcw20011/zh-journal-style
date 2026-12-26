@@ -10,6 +10,8 @@ from corpus import sha
 from figures import figures
 from ingest import JOURNAL, RESEARCH
 from retrieval import tokens
+from readings import published, trail
+from writing_query import route, rank_notes, choose, extra_context, chapter_rows, checked_source
 
 CARDS = Path(__file__).resolve().parents[1] / "references" / "experiment-cases.json"
 PLOTS = {
@@ -19,31 +21,6 @@ PLOTS = {
     "场景与装置": ("场景图", "实物图", "装置图", "实验布置"),
 }
 KEYS = ("图标", "箭头", "语谱图", "热图", "热力图", "灰度", "图例", "散点", "消融", "箱线图", "波形")
-# Source section and applicability serve different purposes. Do not relabel the source.
-INTENTS = {
-    "引言": ("开篇", "研究问题", "引言", "研究动机", "背景太长"),
-    "实验": (
-        "消融",
-        "实验",
-        "配置",
-        "开销",
-        "数据集",
-        "对比结果",
-        "读数",
-        "达标",
-        "饱和",
-        "报数",
-        "表格",
-        "指标",
-        "漏检",
-        "样本量",
-        "耗时",
-        "误差线",
-    ),
-    "摘要": ("摘要",),
-    "结论": ("结论", "展望"),
-    "方法": ("设计原理", "方法段"),
-}
 SUGGEST = {
     "摘要": ("报告结果", "提出方法"),
     "引言": ("研究不足", "贡献"),
@@ -57,7 +34,14 @@ SUGGEST = {
 def active_cards(lib, paper=None):
     """An annotation may follow its exact source to later releases, never to a replacement."""
     docs = {d["id"]: d for d in lib.documents(JOURNAL, RESEARCH)}
-    for c in json.loads(CARDS.read_text(encoding="utf-8")):
+    index = {r["paper"]: r for r in published(lib, "实验案例", paper)}
+    enriched = bool(index) or next(published(lib, "对读", paper), None) is not None
+    pool = (
+        [{**r["case"], "索引编号": r["uid"]} for r in index.values()]
+        if enriched
+        else json.loads(CARDS.read_text(encoding="utf-8"))
+    )
+    for c in pool:
         key = c["paper"]
         if key not in docs or (paper and paper != key):
             continue
@@ -140,6 +124,8 @@ def learn(lib, paper=None):
 
                 r = max(rows, key=relevance)
                 item["候选段落"].append(brief(r))
+            if next(published(lib, "对读", key), None):
+                item["问题到结论"] = trail(lib, key)
             item["写作笔记"] = [{**brief(n), "写作问题": n["logic"]} for n in notes[key]]
             item["章节对读"] = reading_plan(sections)
             rows = [r for rr in sections.values() for r in rr]
@@ -171,7 +157,7 @@ def learn(lib, paper=None):
 def brief(r):
     return {
         "编号": r["uid"],
-        "原文章节": r["section"],
+        ("原文章节" if r["kind"] == "原文" else "适用章节"): r["section"],
         "类型": r["kind"],
         "PDF页": [r["first"], r["last"]],
         "位置": r["loc"],
@@ -185,8 +171,34 @@ def plot_query(q):
     if not shape and any(s in q for s in ("图中文字", "图内文字", "图里字", "遮字", "图像内文字")):
         shape = "框架与流程"
     features = [k for k in KEYS if k in q]
-    if shape == "框架与流程" and "图标" not in features and re.search(
-        "减字|少字|文字太多|字太多|字太密|字太挤|简化|遮字", q
+    if not shape and re.search("柱高|分组柱|柱图", q):
+        shape = "柱条与直方图"
+    if not shape and re.search("训练.*推理|总图|局部图|回线|迭代回路|模块关系", q):
+        shape = "框架与流程"
+    if re.search("图.*(相反|冲突|矛盾|不一致|反转)", q):
+        features.append("图文冲突")
+    if shape:
+        features.extend(
+            label
+            for label in (
+                "黑白",
+                "线型",
+                "推理",
+                "训练",
+                "语音",
+                "时序",
+                "局部放大",
+                "迭代",
+                "回路",
+                "图例",
+                "开销",
+            )
+            if label in q and label not in features
+        )
+    if (
+        shape == "框架与流程"
+        and "图标" not in features
+        and re.search("减字|少字|文字太多|字太多|字太密|字太挤|简化|遮字", q)
     ):
         features.append("图标")
     return shape, features
@@ -207,16 +219,20 @@ def related_plots(lib, query, paper=None, top=3, number=None, cases=False):
             row["匹配依据"].append(term)
     for h in hits.values():
         h["特征出处"] = {
-            t: [k for k in ("图题", "主要内容", "主图形", "观察", "迁移建议", "读图问题") if t in h.get(k, "")]
+            t: [
+                k for k in ("图题", "主要内容", "主图形", "观察", "迁移建议", "读图问题") if t in h.get(k, "")
+            ]
             for t in terms
             if t in " ".join(h["匹配依据"])
         }
 
     def priority(h):
-        visible = sum(
-            bool(set(v) & {"图题", "主要内容", "主图形", "观察"}) for v in h["特征出处"].values()
-        )
-        return (-visible, -len(h["匹配依据"]), "精读主题" not in h)
+        visible = sum(bool(set(v) & {"图题", "主要内容", "主图形", "观察"}) for v in h["特征出处"].values())
+        # A labelled overview with a linked detail shows what can be moved out of the main path.
+        linked = bool(re.search(r"图\s*\d+", h.get("观察", ""))) and "图标" in terms
+        conflict = "图文冲突" in terms and h.get("精读主题") == "图文冲突"
+        context = sum(t in h.get("观察", "") + h.get("迁移建议", "") + h.get("论文", "") for t in terms)
+        return (-int(conflict), -len(h["匹配依据"]), -visible, -int(linked), -context, "精读主题" not in h)
 
     ordered = sorted(hits.values(), key=priority)
     selected = ordered[:top]
@@ -266,12 +282,22 @@ def writing_hints(q):
         hints += ["分组趋势"]
     if re.search("分母|按[句帧段]|统计对象|统计单位|语句.*帧|帧.*语句|覆盖率.*恢复率|恢复率.*覆盖率", q):
         hints += ["统计单位", "分母"]
-    if re.search("参数|配置|强度|步长", q) and re.search("越大|选取|选哪|饱和|收益|代价|取舍|转折", q):
+    if re.search("消融|模块|对照", q) and re.search(
+        "反而|未提高|没(有)?提高|更慢|退化|下降|回落|变差|降低|不升", q
+    ):
+        hints += ["消融实验", "退化", "开销"]
+    if re.search("指标|分母|统计|语句|帧", q) and re.search("算|口径|多少|覆盖|恢复|分母", q):
+        hints += ["统计单位"]
+    if re.search("运行时间|计时|耗时|时延|准备阶段|推理时间|预处理时间", q):
+        hints += ["计时范围"]
+    if re.search("饱和|不再提高|收益变小|收益递减|边际收益", q):
+        hints += ["性能饱和"]
+    if re.search("参数|配置|强度|步长|阈值", q) and re.search("越大|选取|选哪|饱和|收益|代价|取舍|转折", q):
         hints += ["参数选择", "取舍"]
-    return hints
+    return list(dict.fromkeys(hints))
 
 
-def score_cards(query, cards, encoder):
+def score_cards(query, cards, encoder, indexed=None):
     """Rank page-linked cases independently, with no chat or network dependency."""
     if not cards:
         return []
@@ -279,13 +305,15 @@ def score_cards(query, cards, encoder):
     hints = writing_hints(query)
     phrases = [c["question"] + " " + c["topic"] + " " + " ".join(c["tags"]) for c in cards]
     scores = (
-        [0.0] * len(cards)
+        [(indexed or {}).get(c["paper"], 0.0) for c in cards]
         if encoder is None
         else encoder.encode(phrases) @ encoder.query(query + " " + " ".join(hints))[0]
     )
     hits = []
     for c, phrase, score in zip(cards, phrases, scores):
         matches = q.intersection(tokens(phrase))
+        if c.get("risk") and not re.search("反转|冲突|规模|图文不|矛盾|核对图|阈值附近|柱高", query):
+            continue
         direct = [t for t in c["tags"] if t.casefold() in query.casefold() and t not in ("语音", "对照")]
         inferred = sorted(set(hints) & set(c["tags"]))
         useful = matches - {
@@ -302,7 +330,30 @@ def score_cards(query, cards, encoder):
             "语音",
             "对照",
         }
-        if not direct and not inferred and len(useful) < 2:
+        useful -= {
+            "交代",
+            "样交",
+            "变化",
+            "各项",
+            "直接",
+            "样写",
+            "能写",
+            "同的",
+            "需要",
+            "说明",
+            "结果",
+            "一个",
+            "哪些",
+            "每个",
+            "一遍",
+            "有的",
+            "可以",
+            "全部",
+            "计的",
+            "时的",
+            "指标",
+        }
+        if not direct and not inferred and (len(useful) < 2 or (hints and len(useful) < 3)):
             continue
         weight = (
             float(score) + min(len(useful), 6) * 0.025 + min(len(direct), 3) * 0.05 + len(inferred) * 0.09
@@ -321,11 +372,9 @@ def link_notes(lib, notes, query):
     for n in notes:
         start, end = n["PDF页"]
         key = n["编号"].split("-")[0]
-        same = [
-            u
-            for u in by_paper[key]
-            if u["section"] == n["原文章节"] and u["first"] <= end and u["last"] >= start
-        ]
+        page_rows = [u for u in by_paper[key] if u["first"] <= end and u["last"] >= start]
+        n["页内候选原文章节"] = sorted({u["section"] for u in page_rows})
+        same = [u for u in page_rows if u["section"] == n["适用章节"]]
         target = set(tokens(query + " " + n["写作问题"]))
         labels = set(re.findall(r"[图表]\d+", re.sub(r"\s", "", n["位置"])))
 
@@ -344,61 +393,135 @@ def link_notes(lib, notes, query):
 def examples(lib, query, section=None, paper=None, purpose="edit", top=3, mode="hybrid"):
     if purpose not in {"edit", "answer", "survey"}:
         raise ValueError("未知检索任务")
-    # Soft scope for advice, strict source scope for original paragraphs.
-    # A question about selecting results for an abstract should stay in that section.
-    task = section or next(
-        (k for k in ("摘要", "引言", "结论", "方法", "实验") if any(t in query for t in INTENTS[k])), None
-    )
-    if task is None and writing_hints(query):
+    task, companion = route(query, section)
+    if not section and task and task != "实验":
+        # Pick up an explicitly separate ablation/measurement question. Do not
+        # interpret a passing reference to experimental data as a second task.
+        pieces = re.split(r"[？?。\n；;]|另外|还有一个问题|同时想问", query)
+        second = next(
+            (
+                p.strip()
+                for p in pieces
+                if p.strip()
+                and re.search("消融|加了.*模块|分母|按句|按帧|开销|计时", p)
+                and not re.search("摘要|引言|结论|结语|方法部分", p)
+            ),
+            None,
+        )
+        if len(pieces) > 1 and second:
+            main = "。".join(p.strip() for p in pieces if p.strip() and p.strip() != second)
+            if main:
+                primary = examples(lib, main, section=task, paper=paper, purpose=purpose, top=top, mode=mode)
+                sub = examples(lib, second, section="实验", paper=paper, purpose=purpose, top=top, mode=mode)
+                primary["分项对读"] = {
+                    "问题": second,
+                    "适用章节": "实验",
+                    "实验对读": sub["实验对读"],
+                    "表格": sub["表格"],
+                }
+                return primary
+    hints = writing_hints(query)
+    if task is None and hints:
         task = "实验"
     rank = "diverse" if purpose == "survey" else "relevance"
     papers = {d["id"] for d in lib.documents(JOURNAL, RESEARCH)}
     if paper and paper not in papers:
         raise ValueError("当前研究型学习集中没有此论文")
-    notes = lib.search(query, paper=paper, top=50, rank_by="relevance", mode=mode)
-
-    def priority(row):
-        if purpose == "answer" or not task:
-            return row["score"]
-        applies = task == row["section"] or task in row["logic"]
-        return row["score"] * (1.45 if applies else 1)
-
-    chosen, seen = [], set()
-    for r in sorted(notes, key=priority, reverse=True):
-        if r["kind"] == "观察" or (rank == "diverse" and r["paper"] in seen):
-            continue
-        row = {**brief(r), "写作问题": r["logic"]}
-        if r.get("source_uid"):
-            row["关联编号"] = r["source_uid"]
-        chosen.append(row)
-        seen.add(r["paper"])
-        if len(chosen) == top:
-            break
-    if purpose == "edit":
-        link_notes(lib, chosen, query)
-    raw = lib.search(query, section=task, paper=paper, kind="原文", top=top, rank_by=rank, mode=mode)
     shape, terms = plot_query(query)
-    if purpose == "survey" and not paper:
-        distinct = {}
-        for row in raw:
-            distinct.setdefault(row["paper"], row)
-        raw = list(distinct.values())
+    if not task and shape == "框架与流程":
+        task = "方法"
+    plots = (
+        related_plots(lib, query, paper, top)
+        if shape or (terms and ("图" in query or any(k in query for k in ("箭头", "波形", "回路"))))
+        else None
+    )
+    notes = lib.search(query, paper=paper, top=50, rank_by="relevance", mode=mode)
+    general = rank_notes([r for r in notes if r["kind"] != "观察"], query, task, hints)
+    separate = rank == "diverse" and not paper
+    chapters = chapter_rows(lib, query, paper, task, mode, hints)
     cards = []
     if task == "实验" or (not task and not shape):
         pool = list(active_cards(lib, paper))
-        cards = score_cards(query, pool, None if mode == "bm25" else lib.vectors.encoder)[:top]
+        active = any("索引编号" in c for c in pool)
+        if active:
+            indexed = (
+                chapters
+                if task == "实验"
+                else lib.search(query, paper=paper, kind="实验案例", mode=mode, top=30, rank_by="relevance")
+            )
+            bonus = {r["paper"]: 0.25 / (1 + i * 0.5) for i, r in enumerate(indexed)}
+            cards = score_cards(query, pool, None, bonus)[:top]
+            if task == "实验":
+                if paper and not cards:
+                    cards = [
+                        {
+                            **c,
+                            "匹配词": [],
+                            "扩展意图": [],
+                            "定位说明": "按指定论文和章节定位，需核对是否符合问题。",
+                        }
+                        for c in pool
+                    ]
+                order = {c["paper"]: i for i, c in enumerate(cards)}
+                chapters = sorted(
+                    (r for r in chapters if r["paper"] in order), key=lambda r: order[r["paper"]]
+                )
+        else:
+            cards = score_cards(query, pool, None if mode == "bm25" else lib.vectors.encoder)[:top]
     for c in cards:
         c["对应原文"] = [brief(lib.show(uid)["记录"]) for uid in c["uids"]]
-    plots = related_plots(lib, query, paper, top) if shape or (terms and "图" in query) else None
+    chapters = choose(chapters, top, separate, lambda r: checked_source(lib, r))
+
+    # Keep general guidance and section cases visible. Their scores come from
+    # separate candidate lists and must not be compared as calibrated values.
+    def as_note(r):
+        out = {**brief(r), "写作问题": r["logic"]}
+        if r.get("source_uid"):
+            out["关联编号"] = r["source_uid"]
+        if r.get("source_uids"):
+            out["对应原文编号"] = r["source_uids"]
+            out["原文页"] = r["source_pages"]
+            out["原文章节"] = sorted({lib.show(uid)["记录"]["section"] for uid in r["source_uids"]})
+        else:
+            out["定位说明"] = "适用章节指写法用途。原文位置以页码、节号和原件为准。"
+        if r.get("lookup"):
+            out["定位说明"] = r["lookup"]
+        if r.get("risk"):
+            out["核对提醒"] = r["risk"]
+        return out
+
+    extra = extra_context(lib, query, task, companion, paper, purpose, top, mode, hints, plots, chapters)
+    blend = []
+    if chapters:
+        blend.append(chapters[0])
+    blend.extend(general[:1])
+    blend.extend(chapters[1:])
+    blend.extend(general[1:])
+    chosen = [as_note(r) for r in choose(blend, top, separate)]
+    if purpose == "edit":
+        link_notes(lib, chosen, query)
+    raw = lib.search(query, section=task, paper=paper, kind="原文", top=top, rank_by=rank, mode=mode)
+    # Surface the prose the selected note actually refers to before independent matches.
+    linked = []
+    for r in chapters:
+        if r["source_uids"]:
+            candidates = [lib.show(uid)["记录"] for uid in r["source_uids"]]
+            linked.append(next((u for u in candidates if u["section"] == task), candidates[0]))
+    paired = [lib.show(pair["章节"][task]["原文"][0]["编号"])["记录"] for pair in extra["同篇对照"]]
+    union = list({u["uid"]: u for u in [*paired, *linked[:1], *raw, *linked[1:]]}.values())
+    raw = choose(union, top, separate, lambda r: not task or r["section"] == task)
     return {
         "库版本": lib.version,
         "任务": purpose,
         "检索模式": mode,
         "适用章节": task,
-        "范围": "《信息安全学报》研究型。各栏独立排序，笔记可跨章迁移，原文按所在章节筛选。范例仅用于写法。",
+        "范围": "《信息安全学报》研究型。先核对指定章节。写作笔记交替展示章节案例和通用指导，通用笔记可跨章迁移。",
         "写作笔记": chosen,
+        "章节案例": [as_note(r) for r in chapters],
+        "通用笔记": [as_note(r) for r in choose(general, top, separate)],
         "实验对读": cards,
         "同章节原文": [brief(r) for r in raw],
         "配图": plots,
-        "提示": "案例来自 PDF 文本层比对。版面、图形和精确读数须查原页。无直接依据时说明缺口。",
+        **extra,
+        "提示": "样例只供借鉴写法。跨章节优先看同篇对照，独立命中的片段可能跨篇。未检到不代表原文未写。核对统计条件和图表原件，图文冲突先查原始记录。作者偏好不作为实验或期刊要求的依据。",
     }

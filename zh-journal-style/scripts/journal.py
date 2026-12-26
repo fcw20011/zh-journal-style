@@ -87,6 +87,22 @@ def main():
     learn = sub.add_parser("learn", help="列出研究型论文的阅读线索，不改动库")
     learn.add_argument("--paper", help="展开一篇的章节、语言和实验线索")
     learn.add_argument("--out", type=Path)
+    learn.add_argument("--pending", action="store_true", help="列出尚缺结构笔记的在库研究论文及待核候选")
+    enrich = sub.add_parser("enrich",help="将已核实的实刊章节、图表和实验对读增量写入当前版本")
+    enrich.add_argument("--dry-run",action="store_true",help="核对文献指纹、来源与待加数量，不写入")
+    sub.add_parser("coverage",help="分开统计结构笔记覆盖和图表选例")
+    chain = sub.add_parser("chain",help="按同篇问题、方法、证据与结论对读")
+    chain.add_argument("paper")
+    table = sub.add_parser("tables",help="检索已核对原页的三线表与对应正文")
+    table.add_argument("query",nargs="?",default="")
+    table.add_argument("--paper")
+    table.add_argument("--number",type=int)
+    table.add_argument("--top",type=int,choices=range(1,21),default=3,metavar="1..20")
+    table.add_argument("--mode",choices=("hybrid","bm25"),default="hybrid")
+    pref = sub.add_parser("profile",help="查看作者偏好或按明确要求登记与停用一条本地偏好")
+    pg=pref.add_mutually_exclusive_group()
+    pg.add_argument("--accept",type=Path,help="录入作者明确确认的单条 JSON")
+    pg.add_argument("--retire",metavar="ID",help="停用本地偏好编号")
     example = sub.add_parser("examples", help="分栏检索写作笔记、实验对读、原文和配图")
     example.add_argument("query")
     example.add_argument("--purpose", choices=("edit", "answer", "survey"), default="edit",
@@ -127,7 +143,7 @@ def main():
         subcmd.add_argument("--paper-type", choices=(*TYPES, "全部"),
                             default="全部" if subcmd is listing else RESEARCH)
     find.add_argument("query")
-    find.add_argument("--kind", choices=(*KINDS, "观察"), default="笔记", help="笔记包括结构、精读、证据、规则和自动观察")
+    find.add_argument("--kind", choices=(*KINDS, "观察"), default="笔记", help="笔记检索通用指导。全部笔记联查章节、实验案例及图表。结构包括所有结构笔记")
     find.add_argument("--section", choices=(*CONTEXT, "其他正文"))
     find.add_argument("--paper", help="如 R17")
     find.add_argument("--move", help="写作功能，如 比较基准")
@@ -161,6 +177,10 @@ def main():
         emit({**draft_diff(read_text(args.before), read_text(args.after)),
               "范围":"未查语料重合。仅比较数字、引用和局部显式上下文，需回查证据。"})
         return
+    if args.cmd == "profile":
+        from preferences import update_profile
+        emit(update_profile(args.root.resolve(),args.accept,args.retire))
+        return
     if args.cmd == "lint":
         emit(lint_draft(args.draft))
         return
@@ -179,6 +199,11 @@ def main():
             fig.error("图号须为正数，跳过的数量须为非负数")
     if args.baseline and args.cmd not in ("status", "search", "show", "check"):
         raise ValueError("--baseline 仅支持只读命令")
+    if args.cmd == "enrich":
+        from readings import enrich as apply_readings
+        if not filename(root).is_file():raise ValueError("需已有增量库，未创建索引")
+        emit(apply_readings(root,dry_run=args.dry_run))
+        return
     if args.cmd == "init":
         emit(initialize(root))
         return
@@ -213,7 +238,22 @@ def main():
             emit([{key:d[key] for key in fields} for d in lib.documents(args.journal, args.paper_type)])
         elif args.cmd == "learn":
             from casebook import learn
-            emit(learn(lib, args.paper), args.out)
+            if args.pending:
+                from readings import pending_notes
+                emit(pending_notes(lib,{args.paper} if args.paper else None),args.out)
+            else:
+                emit(learn(lib, args.paper), args.out)
+        elif args.cmd == "tables":
+            from writing_query import table_search
+            from casebook import writing_hints
+            if args.number is not None and args.number<1:table.error("表号须为正数")
+            emit(table_search(lib,args.query,args.paper,args.top,args.mode,args.number,writing_hints(args.query)))
+        elif args.cmd == "chain":
+            from readings import trail
+            emit(trail(lib,args.paper))
+        elif args.cmd == "coverage":
+            from readings import coverage
+            emit(coverage(lib))
         elif args.cmd == "examples":
             from casebook import examples
             emit(examples(lib, args.query, args.section, args.paper, args.purpose, args.top, args.mode))

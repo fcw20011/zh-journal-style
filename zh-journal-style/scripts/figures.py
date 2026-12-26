@@ -29,6 +29,8 @@ def matches_term(term, row, text):
 def figures(lib, query="", *, paper=None, number=None, cases=False, top=3, offset=0):
     """Use the active PDF path, not a historical path from the annotation table."""
     docs = {d["id"]: d for d in lib.documents(JOURNAL, RESEARCH)}
+    from readings import published
+    notes={(r["paper"],r["visual"]["number"]):r for r in published(lib,"图解")}
     terms = query.casefold().split()
     verified = {}
     matches = []
@@ -42,6 +44,10 @@ def figures(lib, query="", *, paper=None, number=None, cases=False, top=3, offse
                 continue
             if number is not None and int(row["图号"]) != number:
                 continue
+            more=notes.get((key,int(row["图号"])))
+            if more and more["original_sha256"]==doc["sha256"]:
+                row.update({"精读主题":more["topic"],"读图问题":more["question"],
+                            "观察":more["observation"],"迁移建议":more["advice"]})
             if cases and not row["精读主题"]:
                 continue
             haystack = " ".join(row[k] for k in FIELDS).casefold()
@@ -64,10 +70,17 @@ def figures(lib, query="", *, paper=None, number=None, cases=False, top=3, offse
                 item["用色"] = row["折线柱条用色"]
             if row["精读主题"]:
                 item.update({k: row[k] for k in NOTES})
+            if more:
+                item["对读编号"]=more["uid"]
+                item["正文提及页"]=more["visual"]["mention_page"]
+                item["关联原文编号"]=more["source_uids"]
+                item["关联方式"]=("已关联含图号的片段" if more["visual"]["mentioned"] else
+                                 "同篇相关片段不含图号，查正文提及页" if more["source_uids"] else "仅定位原页，入库片段不完整")
+                if more.get("risk"):item["核对提醒"]=more["risk"]
             matches.append(item)
     if not paper:
         matches.sort(key=lambda item: "精读主题" not in item)
-    return {"当前库版本": lib.version, "绘图标注版本": 2,
+    return {"当前库版本": lib.version, "绘图标注版本": 2, "在库图解":len(notes),"已叠加在库图解":sum(r["visual"]["added"] for r in notes.values()),
             "范围": f"{JOURNAL} · {RESEARCH} · 当前在库且原件一致的已标注图",
             "匹配篇数": len({item["编号"] for item in matches}), "匹配图数": len(matches),
             "原件缺失或不符": [k for k, ok in verified.items() if not ok],

@@ -367,6 +367,10 @@ def sync(root, journal=None, paper_type=None, dry_run=False, strict=False, rehas
         result = publish(lib, active, disabled, "增量导入", strict)
         for path, doc in archives:
             archive(root, doc, path.read_bytes())
+        selected={r["编号"] for r in todo if r["期刊"]==JOURNAL and r["类型"]==RESEARCH}
+        if selected:
+            from readings import pending_notes
+            report["新增论文待核笔记"]=pending_notes(lib,selected)
         return {**report, **result}
 
 
@@ -399,7 +403,7 @@ def edit_rule(root, action, value, strict=False):
             enabled.add(uid)
         else:
             uid = value
-            if uid not in enabled:
+            if uid not in enabled or not db.execute("SELECT 1 FROM units WHERE uid=? AND kind='规则' AND manual=1",(uid,)).fetchone():
                 raise ValueError("只能撤回当前版本中人工追加的规则")
             enabled.remove(uid)
         result = publish(lib, members(db, version), members(db, version, "retired"),

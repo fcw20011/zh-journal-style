@@ -105,6 +105,10 @@ class Collection:
             if line:
                 result["跨章节对读"] = dict(zip(("起点", "对照", "读者自检"),
                                            (x.strip() for x in line.strip("|").split("|")[1:])))
+        if rec.get("source_uids"):
+            result["关联原文"]=[{"编号":r["uid"],"章节":r["section"],"PDF页":[r["first"],r["last"]],
+                "正文":r["text"]} for uid in rec["source_uids"] for r in
+                [decode(self.db.execute(SELECT_ROW+ACTIVE+" WHERE u.uid=? AND u.paper=? AND u.kind='原文'",(uid,rec["paper"])).fetchone())]]
         return result
 
     def search(self, query, section=None, paper=None, kind="笔记", move=None, top=3,
@@ -119,7 +123,13 @@ class Collection:
                 conditions += " AND " + field + "=?"
                 params.append(value)
         if kind == "笔记":
+            # General writing guidance has its own ranking. Detailed readings
+            # have dedicated channels in examples, or can be searched together.
+            conditions += " AND u.kind!='原文' AND json_extract(u.data,'$.package') IS NULL"
+        elif kind == "全部笔记":
             conditions += " AND u.kind!='原文'"
+        elif kind == "章节笔记":
+            conditions += " AND u.kind='结构' AND json_extract(u.data,'$.package') IS NOT NULL"
         elif kind != "全部":
             conditions += " AND u.kind=?"
             params.append(kind)
@@ -189,6 +199,26 @@ class Collection:
         if db.execute("SELECT count(*) " + ACTIVE + " WHERE u.manual=0").fetchone()[0] != records:
             raise ValueError("论文与记录条数不符")
         if full:
+            # A PDF reference may span other pages than its prose. Validate
+            # both identities without confusing table pages with text pages.
+            meta={d["id"]:d for d in docs}
+            sources={uid:(paper,sec,kind) for uid,paper,sec,kind in
+                     db.execute("SELECT u.uid,u.paper,u.section,u.kind "+ACTIVE)}
+            for row in db.execute(SELECT_ROW+ACTIVE+" WHERE u.manual=1"):
+                item=decode(row)
+                if not item.get("package"): continue
+                paper=item["paper"]
+                doc=meta[paper]
+                if (doc["sha256"]!=item.get("original_sha256") or doc["journal"]!=JOURNAL or doc["type"]!=RESEARCH
+                    or not (1<=item["first"]<=item["last"]<=doc["pages"])):
+                    raise ValueError("对读原件或页码不一致 "+item["uid"])
+                if item.get("visual") and not 1<=item["visual"].get("mention_page",0)<=doc["pages"]:
+                    raise ValueError("缺少图表对应的正文页 "+item["uid"])
+                for uid in item["source_uids"]:
+                    if uid not in sources or sources[uid][0]!=paper or sources[uid][2]!="原文":
+                        raise ValueError("对读跨篇或原文失效 "+uid)
+                    if item["kind"] in ("结构","实验案例") and sources[uid][1]!=item["section"]:
+                        raise ValueError("对读章节不一致 "+uid)
             for doc in docs:
                 if sha(self.root/doc["path"]) != doc["sha256"]:
                     raise ValueError("原件摘要变化 " + doc["id"])

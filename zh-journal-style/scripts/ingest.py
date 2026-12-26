@@ -8,7 +8,7 @@ from uuid import uuid4
 from corpus import CONTEXT, NOISE, chunks, cues, sha
 from papers import compact, cue, extract, read_pdf, sentences
 
-KINDS = ("笔记", "结构", "精读", "证据", "规则", "原文", "全部")
+KINDS = ("笔记", "结构", "精读", "证据", "规则", "原文", "全部", "章节笔记", "实验案例", "图解", "表解", "对读", "全部笔记")
 JOURNAL = "信息安全学报"
 RESEARCH = "研究型"
 TYPES = (RESEARCH, "综述", "其他")
