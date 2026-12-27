@@ -1,0 +1,5 @@
+# Keep the original byte-level hashes used by build.py on Windows.
+vendor/*.css -text -diff
+vendor/*.js -text -diff
+vendor/*.cjs -text -diff
+*.cmd text eol=crlf

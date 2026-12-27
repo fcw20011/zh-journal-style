@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="desk-token" content="__WRITE_TOKEN__">
+  <meta name="color-scheme" content="light">
+  <title>论文工作台 · 本地文库</title>
+  <link rel="icon" type="image/svg+xml" href="/mark.svg">
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">跳到正文</a>
+  <div id="app">
+    <aside id="sidebar" aria-label="主导航"></aside>
+    <div id="mobileShade" data-action="menu" hidden></div>
+    <main id="content" tabindex="-1">
+      <header id="bar"></header>
+      <div id="page"><div class="busy" role="status">正在载入本机论文库…</div></div>
+    </main>
+  </div>
+  <dialog id="sheet" aria-labelledby="paperName"></dialog>
+  <dialog id="info" aria-labelledby="infoName"></dialog>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <input id="picker" type="file" accept=".pdf,application/pdf" multiple hidden>
+  <noscript>工作台需要浏览器启用 JavaScript。</noscript>
+</body>
+</html>

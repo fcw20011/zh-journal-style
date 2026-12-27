@@ -1,0 +1,67 @@
+/* The transparent SVG above WebGL is the accessible keyboard, hit and text layer. */
+#dimension{flex-flow:row nowrap;align-items:center;gap:3px;background:var(--layer);padding:3px;border:1px solid var(--line);border-radius:9px}
+#dimension .nav-link{gap:5px;line-height:1;height:30px;min-height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;font-size:12px;font-weight:650;letter-spacing:.2px;background:transparent;color:var(--muted);padding:0 10px;box-shadow:none}
+#dimension .nav-link:hover{color:var(--accent)}
+#dimension .nav-link.active{background:color-mix(in srgb,var(--accent) 17%,var(--layer));color:var(--accent)}
+#dimension svg.icon{width:16px;height:16px}
+#map.spatial{background:radial-gradient(ellipse 75% 77% at 48% 46%,#122238 0%,#0a1423 53%,#060c16 100%)}
+:root[data-theme=day] #map.spatial{background:radial-gradient(ellipse 89% 70% at 54% 46%,#fcfeff,#eaf1fa)}
+#spacegl{position:absolute;display:block;pointer-events:none;inset:0;width:100%;height:100%;background:transparent}
+#stage[data-dimension="2"] :is(#spacegl,#orbitTools),#stage[data-renderer="svg3d"] #spacegl{display:none}
+#stage[data-dimension="3"] #links{pointer-events:none}
+#stage[data-renderer="webgl"] #links,#stage[data-renderer="webgl"] #nodes .node-dot,#stage[data-renderer="webgl"] #nodes .vertex>circle:not(:first-child):not(.halo){opacity:0}
+#stage[data-renderer="webgl"] #clouds{opacity:.55}
+#stage[data-dimension="3"] .vertex>g{pointer-events:none;color:#092033;opacity:.93;stroke-width:2.1}
+:root[data-theme=day] #stage[data-dimension="3"] .vertex>g{color:white}
+#stage[data-dimension="3"] .node-dot{stroke:var(--ink);stroke-opacity:.22;stroke-width:.9}
+#stage[data-dimension="3"] .caption text,#stage[data-dimension="3"] .edge-label{stroke:#0b1523;stroke-width:4;stroke-opacity:.94;paint-order:stroke fill}
+:root[data-theme=day] #stage[data-dimension="3"] :is(.caption text,.edge-label){stroke:#f3f8fd}
+#stage[data-dimension="3"] .caption.strong text{font-weight:660}
+#stage[data-dimension="3"] .caption.dim{opacity:.18!important}
+#stage[data-dimension="3"] #net:focus-visible{outline:1px dashed var(--accent);outline-offset:-2px}
+#orbitTools{position:absolute;display:flex;align-items:flex-end;gap:9px;bottom:10px;left:13px;z-index:2;pointer-events:none}
+#orbitTools button{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center}
+#axis{width:75px;height:75px;padding:0;line-height:1;background:transparent;border-radius:50%}
+#axis:hover{background:color-mix(in srgb,var(--layer) 70%,transparent)}
+#gizmo{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 2px var(--shade))}
+#gizmo text{font-family:ui-monospace,Consolas,monospace;font-size:11px;font-weight:700;fill:var(--bg);text-anchor:middle;pointer-events:none}
+#spin{gap:6px;border:1px solid var(--line);padding:0 10px;height:33px;border-radius:9px;color:var(--muted);background:var(--layer);font-size:12px;box-shadow:0 2px 8px var(--shade)}
+#spin svg.icon{width:17px;height:17px}
+#spin:hover,#spin[aria-pressed=true]{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 46%,var(--line))}
+#spin[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 12%,var(--layer))}
+#map.spatial #legend{gap:8px 14px}
+#map.spatial .hint{font-size:11px}
+@media(max-width:1210px){
+ #dimension .nav-link{padding:0 8px}
+ #spin{height:32px;padding:0 8px}
+ #axis{width:64px;height:64px}
+}
+@media(max-width:1040px){
+ #map .deskControls{gap:5px}
+ #dimension .nav-link,#layout .nav-link{padding:0 7px}
+ .switches button{padding:0 6px}
+ #orbitTools{left:9px;gap:5px}
+}
+@media(max-width:920px) and (min-width:761px),(max-width:550px){
+ #dimension .nav-link,#layout .nav-link{height:28px;min-height:28px;font-size:12px;padding:0 7px}
+ #orbitTools{gap:6px;bottom:8px;left:8px}
+ #axis{width:58px;height:58px}
+ #spin{height:36px;width:36px;padding:0}
+ #spin span:last-child{display:none}
+ #dimension .nav-link span{display:none}
+}
+@media(max-width:420px){
+ #map .mapTop{padding-inline:9px}
+ #map .deskControls{flex-wrap:nowrap;gap:4px}
+ .switches button{gap:4px;padding:0 6px}
+ #dimension .nav-link,#layout .nav-link{padding:0 6px}
+ .switches button span[data-icon]{display:none}
+ #map.spatial #legend{gap:7px 10px}
+}
+@media(max-width:355px){
+ #map .mapTop{padding-inline:6px}
+ #dimension .nav-link,#layout .nav-link{font-size:11px;padding:0 5px}
+ .switches button{font-size:11px;padding:0 4px}
+ #axis{width:50px;height:50px}
+ #orbitTools{left:4px;gap:3px}
+}

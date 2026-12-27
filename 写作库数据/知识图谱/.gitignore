@@ -1,0 +1,4 @@
+# Local snapshots contain text from the research corpus.
+/index.html
+/graph-*.part
+/__pycache__/

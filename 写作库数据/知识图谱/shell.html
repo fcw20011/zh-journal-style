@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="night" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="journal-graph-snapshot">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; img-src 'self' file: data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; form-action 'none'">
+<title>论文知识图谱 · 3D · 信息安全学报</title>
+<style>__STYLE__</style>
+</head>
+<body>
+<header id="top" class="navbar navbar-expand-md">
+  <div class="brand">
+    <svg viewBox="0 0 42 42" width="40" height="40" aria-hidden="true">
+      <path d="M8 14 25 6 35 25 15 34 8 14 24 20 25 6M15 34 24 20 35 25" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"/>
+      <g fill="currentColor"><circle cx="8" cy="14" r="4"/><circle cx="25" cy="6" r="4"/><circle cx="35" cy="25" r="4"/><circle cx="15" cy="34" r="4"/><circle cx="24" cy="20" r="5"/></g>
+    </svg>
+    <div><h1>论文知识图谱</h1><div class="subtitle">信息安全学报 · 研究型论文</div></div>
+  </div>
+  <div class="searchbar input-icon" role="search" id="searchbox">
+    <span class="input-icon-addon" data-icon="search"></span>
+    <input class="form-control" type="search" id="query" maxlength="96" aria-label="搜索图谱" placeholder="搜索论文、图表、主张或原文，如 R23 表8" autocomplete="off" autocapitalize="none" spellcheck="false" aria-controls="results" aria-haspopup="listbox" aria-expanded="false" role="combobox" aria-autocomplete="list">
+    <kbd id="shortcut">/</kbd>
+    <button aria-label="清除搜索" id="clear" data-action="clear" class="iconbtn" hidden><span data-icon="close"></span></button>
+    <div id="results" role="listbox" aria-label="图谱搜索结果" hidden></div>
+  </div>
+  <div class="tools">
+    <span class="sync-flag"><span class="status-dot status-dot-animated bg-teal"></span>本地只读</span>
+    <button class="iconbtn" data-action="theme" id="theme" aria-label="切换至浅色" title="切换至浅色"><span data-icon="sun"></span></button>
+    <button class="iconbtn" data-action="help" title="图谱说明" aria-label="图谱说明"><span data-icon="help"></span></button>
+  </div>
+</header>
+<main>
+  <nav id="rail" class="nav nav-pills" aria-label="知识库导航">
+    <button class="nav-link" data-go="home" data-dest="home"><span data-icon="graph"></span>图谱</button>
+    <button class="nav-link" data-go="papers" data-dest="papers"><span data-icon="book"></span>论文</button>
+    <button class="nav-link" data-go="targets" data-dest="targets"><span data-icon="fig"></span>图表</button>
+    <button class="nav-link" data-go="claims" data-dest="claims"><span data-icon="check"></span>主张</button>
+    <button class="nav-link" data-go="missing" data-dest="missing"><span data-icon="warn"></span>待核</button>
+  </nav>
+  <section id="map" aria-label="交互式论文关系图">
+    <div class="mapTop">
+      <div id="bread" class="bread" aria-label="当前位置"></div>
+      <div class="deskControls">
+      <div id="dimension" class="nav nav-segmented" role="group" aria-label="图谱维度">
+        <button type="button" class="nav-link active" data-dimension="3" aria-pressed="true" title="三维透视视图，拖动空白处旋转"><span data-icon="cube"></span>3D</button>
+        <button type="button" class="nav-link" data-dimension="2" aria-pressed="false" title="二维平面视图">2D</button>
+      </div>
+      <div class="nav nav-segmented" id="layout" role="group" aria-label="图谱布局">
+        <button type="button" class="nav-link" data-layout="grouped">分组</button>
+        <button type="button" class="nav-link" data-layout="force">力导向</button>
+      </div>
+      <div class="switches">
+        <button id="semantic" data-action="semantic" aria-pressed="true" title="显示或隐藏基于向量的语义相似关系"><span data-icon="dashed"></span><span>相似连线</span></button>
+        <button id="labels" data-action="labels" aria-pressed="true" title="显示或隐藏标签"><span data-icon="tag"></span><span>标签</span></button>
+      </div>
+      </div>
+    </div>
+    <div id="stage" data-dimension="3">
+      <canvas id="spacegl" aria-hidden="true"></canvas>
+      <svg id="net" tabindex="0" role="group" aria-label="三维关系网络，拖动旋转，点选节点展开，滚轮缩放" xmlns="http://www.w3.org/2000/svg">
+        <defs id="defs"></defs>
+        <g id="camera"><g id="clouds"></g><g id="links"></g><g id="edgeText"></g><g id="nodes"></g><g id="captions"></g></g>
+      </svg>
+      <div id="hovercard" hidden></div>
+      <div id="orbitTools">
+        <button type="button" id="axis" data-action="orient" aria-label="恢复正面观察方向" title="恢复正面观察方向"><svg viewBox="0 0 84 84" id="gizmo" aria-hidden="true"></svg></button>
+        <button type="button" id="spin" data-action="spin" aria-label="自动旋转" aria-pressed="false" title="自动旋转"><span data-icon="orbit"></span><span>自动旋转</span></button>
+      </div>
+      <div id="zoomtools" class="controls btn-list">
+        <button data-action="plus" title="放大" aria-label="放大"><span data-icon="plus"></span></button>
+        <button data-action="fit" id="scale" aria-label="适配画布" title="适配画布">100%</button>
+        <button data-action="minus" title="缩小" aria-label="缩小"><span data-icon="minus"></span></button>
+        <button data-action="fit" aria-label="恢复布局" title="恢复布局"><span data-icon="fit"></span></button>
+      </div>
+    </div>
+    <div id="legend"></div>
+  </section>
+  <aside id="inspector" aria-label="当前选择的详细信息"><div id="asideBody"></div></aside>
+</main>
+<dialog id="helpDialog" aria-labelledby="helpTitle">
+  <div class="dialogtop"><h2 id="helpTitle">图谱说明</h2><button data-action="close" class="iconbtn" aria-label="关闭"><span data-icon="close"></span></button></div>
+  <div id="howto"></div>
+</dialog>
+<dialog id="previewDialog" aria-labelledby="imageTitle">
+  <div class="dialogtop"><h2 id="imageTitle">原页局部</h2><button data-action="close" class="iconbtn" aria-label="关闭"><span data-icon="close"></span></button></div>
+  <div id="picture"></div>
+</dialog>
+<div id="talk" class="visuallyhidden" role="status" aria-live="polite"></div>
+<noscript>图谱需要浏览器启用本地 JavaScript。所有数据均在本机。</noscript>
+<script type="application/json" id="journaldata">__PAYLOAD__</script>
+<script>__D3__</script>
+<script>__APP__</script>
+</body>
+</html>
