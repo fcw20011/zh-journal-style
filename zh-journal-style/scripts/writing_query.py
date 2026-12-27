@@ -165,8 +165,46 @@ def checked_source(lib, r):
     return p.is_file() and sha(p) == r["original_sha256"]
 
 
+def _reviewed_tables(lib, query, paper, number):
+    """Only surface an extra table on an exact match or a relevant writing task."""
+    from claim_links import comparison
+    from reading_graph import Reader
+    import link_index
+
+    reader = Reader(lib)
+    if not reader.index:
+        return []
+    exact = paper and number is not None
+    goal = comparison(query) if not exact else ""
+    tables = []
+    for row in reader.index["reviewed"]:
+        p, n = row["paper"], int(row["target"][1:])
+        if "table" not in row or (paper and paper != p) or (number is not None and n != number):
+            continue
+        table = row["table"]
+        if (not exact and query.strip() and table["topic"] != goal
+                and table["topic"] not in query and table["caption"] not in query):
+            continue
+        try:
+            g, path = reader.get(p)
+            t = g["targets"][row["target"]]
+            if t["review"] != row["id"]:
+                continue
+        except link_index.ERRORS:
+            continue
+        tables.append({
+            "编号": t["note"], "论文编号": p, "论文": reader.docs[p]["file"], "表号": n,
+            "表页": t["first"], "正文提及页": t["mention"],
+            "正文页": sorted({pg for s in row["sources"] for pg in range(s["pages"][0], s["pages"][1]+1)}),
+            "主题": t["topic"], "问题": t["question"], "观察": row["observed"], "如何取舍": row["advice"],
+            "原文编号": t["linked"], "核对编号": row["id"], "原图表区域": row["region"],
+            "关联方式": "原页和同篇原文已核，按核对编号用 trace --claim 回查", "PDF": str(path),
+        })
+    return tables
+
+
 def table_search(lib, query, paper=None, top=3, mode="hybrid", number=None, hints=(), different=False):
-    if not query.strip():
+    if not query.strip() or (paper and number is not None):
         hits = list(published(lib, "表解", paper))
     else:
         hits = lib.search(query, kind="表解", paper=paper, top=50, mode=mode, rank_by="relevance")
@@ -213,6 +251,19 @@ def table_search(lib, query, paper=None, top=3, mode="hybrid", number=None, hint
             results.append(item)
             seen.add(item["论文编号"])
             if len(results)>=top: break
+    reviewed = _reviewed_tables(lib, query, paper, number)
+    if reviewed:
+        merged = reviewed + results if query.strip() else results + reviewed
+        results, seen = [], set()
+        for item in merged:
+            if different and item["论文编号"] in seen:
+                continue
+            results.append(item)
+            seen.add(item["论文编号"])
+            if len(results) >= top:
+                break
+    from reading_graph import annotate
+    annotate(lib, results, "表")
     return {
         "版本": lib.version,
         "结果": results,

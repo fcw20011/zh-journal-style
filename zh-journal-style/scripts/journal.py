@@ -96,6 +96,22 @@ def main():
     chain.add_argument("--claim", help="仅核对指定主张，如 C03")
     chain.add_argument("--target", help="按图表号筛选主张，如 表12")
     chain.add_argument("--question",default="",help="在同篇已核主张中检索")
+    idx = sub.add_parser("links", help="构建、核验或回退第 5 版图表与原文关联索引")
+    commands = idx.add_mutually_exclusive_group()
+    commands.add_argument("--build", action="store_true", help="构建新批次，默认复用未变论文")
+    commands.add_argument("--use", metavar="批次号", help="核验后原子切换，亦可回退")
+    commands.add_argument("--verify", action="store_true", help="核验所有原件、依赖和关联")
+    commands.add_argument("--list", action="store_true", help="列出本地关联批次")
+    commands.add_argument("--disable", action="store_true", help="只停用关联索引，保留旧批次")
+    idx.add_argument("--fresh", action="store_true", help="与 --build 合用，重新解析全部原件")
+    idx.add_argument("--out", type=Path)
+    trace = sub.add_parser("trace", help="由图表、原文片段或主张回读同篇原页与完整段落")
+    trace.add_argument("paper", help="在库研究论文编号")
+    start = trace.add_mutually_exclusive_group()
+    start.add_argument("--target", help="如 图7 或 表12")
+    start.add_argument("--claim", help="如 C03")
+    start.add_argument("--uid", help="原文片段编号")
+    trace.add_argument("--out", type=Path)
     extra=sub.add_parser("enhance",help="独立构建、核验、切换或停用第 4 版增强批次")
     ops=extra.add_mutually_exclusive_group()
     ops.add_argument("--build",action="store_true",help="仅构建，验收后再切换")
@@ -267,7 +283,32 @@ def main():
                 from supplement import describe,active,verify
                 pack,key=active(lib)
                 info["增强"]=describe(lib,pack,key) if args.quick or not pack else verify(lib,key)
+                import link_index
+                info["关联索引"] = link_index.status(lib, full=not args.quick)
             emit(info)
+        elif args.cmd == "links":
+            import link_index as idx5
+            if args.fresh and not args.build:
+                idx.error("--fresh 仅用于 --build")
+            if args.build:
+                report = idx5.build(lib, fresh=args.fresh)
+            elif args.use is not None or args.disable:
+                report = idx5.switch(lib, args.use)
+            elif args.list:
+                folder = idx5.home(lib)
+                report = {"本地批次": [x.name for x in sorted(folder.iterdir())
+                                  if x.is_dir() and idx5.v4.HEX.fullmatch(x.name)] if folder.exists() else []}
+            elif args.verify:
+                index, key = idx5.active(lib)
+                if not index:
+                    raise ValueError(key)
+                report = idx5.verify(lib, key)
+            else:
+                report = idx5.status(lib)
+            emit(report, args.out)
+        elif args.cmd == "trace":
+            from reading_graph import trace as inspect_trace
+            emit(inspect_trace(lib, args.paper, target=args.target, claim=args.claim, uid=args.uid), args.out)
         elif args.cmd == "history":
             emit(history(lib))
         elif args.cmd == "audit":
@@ -309,7 +350,8 @@ def main():
         elif args.cmd == "coverage":
             from readings import coverage
             from supplement import describe, active
-            emit({**coverage(lib),"增强":describe(lib,*active(lib))})
+            import link_index
+            emit({**coverage(lib),"增强":describe(lib,*active(lib)), "关联索引":link_index.status(lib)})
         elif args.cmd == "examples":
             from casebook import examples
             emit(examples(lib, args.query, args.section, args.paper, args.purpose, args.top, args.mode, args.project, args.skip_pref))
@@ -329,7 +371,11 @@ def main():
         elif args.cmd == "features":
             emit(lib.features(args.journal, args.paper_type))
         elif args.cmd == "show":
-            emit(lib.show(args.uid))
+            result = lib.show(args.uid)
+            if use_collection:
+                from reading_graph import source_context
+                result = source_context(lib, result)
+            emit(result)
         elif args.cmd == "search":
             filters = {}
             if use_collection:

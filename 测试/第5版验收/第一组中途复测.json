@@ -1,0 +1,979 @@
+{
+  "batch": "e5229c98ae57c085143bb1274b9d900694eb1c6e2ed4e17f9e87d3db9c207073",
+  "sameBatchAtEnd": true,
+  "summary": {
+    "正向主计分": {
+      "q": 15,
+      "first": 9,
+      "top": 10,
+      "onlyPartial": 2,
+      "empty": 3,
+      "allWrong": 0,
+      "n": 35,
+      "d": 20,
+      "p": 12,
+      "w": 3
+    },
+    "图形需求": {
+      "q": 12,
+      "first": 8,
+      "top": 8,
+      "onlyPartial": 1,
+      "empty": 3,
+      "allWrong": 0,
+      "n": 26,
+      "d": 18,
+      "p": 8,
+      "w": 0
+    },
+    "排除": {
+      "问题": 3,
+      "候选": 6,
+      "违规": 0
+    },
+    "预期留空": {
+      "题数": 3,
+      "留空": 3
+    },
+    "写作笔记": {
+      "q": 3,
+      "first": 1,
+      "top": 2,
+      "onlyPartial": 1,
+      "empty": 0,
+      "allWrong": 0,
+      "n": 9,
+      "d": 2,
+      "p": 4,
+      "w": 3
+    },
+    "同章节原文": {
+      "q": 3,
+      "first": 0,
+      "top": 0,
+      "onlyPartial": 1,
+      "empty": 0,
+      "allWrong": 2,
+      "n": 9,
+      "d": 0,
+      "p": 3,
+      "w": 6
+    },
+    "主张回查": {
+      "q": 3,
+      "first": 3,
+      "top": 3,
+      "onlyPartial": 0,
+      "empty": 0,
+      "allWrong": 0,
+      "n": 4,
+      "d": 3,
+      "p": 0,
+      "w": 1
+    }
+  },
+  "questions": [
+    {
+      "id": "F01",
+      "question": "我那个总框架每个框里都写了一大段，能找几张靠小图标和箭头就把模块讲清楚的图吗？",
+      "criterion": "框架或架构图，有可辨对象图标与连接箭头，主要靠短标签，排除成段文字。",
+      "exitCode": 0,
+      "expectedEmpty": false,
+      "total": 10,
+      "expanded": [
+        "框架与流程",
+        "图标",
+        "箭头",
+        "图标减字"
+      ],
+      "diagnostic": "图题、特征与图解",
+      "results": [
+        {
+          "rank": 1,
+          "paper": "Pf43060ff63f54783",
+          "author": "王帅斌",
+          "figure": 1,
+          "pages": [
+            4
+          ],
+          "seen": "预览",
+          "fragments": 1,
+          "grade": "直接",
+          "review": "并列语音波形、分类网络图标和梯度回线，用箭头区分分支。",
+          "exclusionViolation": false
+        },
+        {
+          "rank": 2,
+          "paper": "P1a6a9fb982cb3e86",
+          "author": "伍晓洁",
+          "figure": 1,
+          "pages": [
+            4
+          ],
+          "seen": "预览",
+          "fragments": 1,
+          "grade": "直接",
+          "review": "节点网络和双路矩阵分别编码、重构，短名称标识。",
+          "exclusionViolation": false
+        },
+        {
+          "rank": 3,
+          "paper": "P9ee06506e452f985",
+          "author": "李亚红",
+          "figure": 1,
+          "pages": [
+            4
+          ],
+          "seen": "预览",
+          "fragments": 1,
+          "grade": "直接",
+          "review": "角色和云用图标表示，传递的内容标在箭头旁。",
+          "exclusionViolation": false
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "question": "一个样本从进来、处理到给出结果，怎么一路往下画？想看有先后顺序的步骤图。",
+      "criterion": "步骤按箭头串接，可见起点、处理和输出，纯静态关系图不计。",
+      "exitCode": 0,
+      "expectedEmpty": false,
+      "total": 10,
+      "expanded": [
+        "框架与流程",
+        "步骤图",
+        "流程",
+        "列序",
+        "步骤流程",
+        "纵向流程"
+      ],
+      "diagnostic": "图题、特征与图解",
+      "results": [
+        {
+          "rank": 1,
+          "paper": "R17",
+          "author": "洪泽坤",
+          "figure": 3,
+          "pages": [
+            5
+          ],
+          "seen": "原页",
+          "fragments": 0,
+          "grade": "直接",
+          "review": "从开始到估计和判断，再到有无信号及结束，分支连线清楚。",
+          "exclusionViolation": false
+        },
+        {
+          "rank": 2,
+          "paper": "P161db317fbe2dbac",
+          "author": "丁艳",
+          "figure": 2,
+          "pages": [
+            9
+          ],
+          "seen": "预览",
+          "fragments": 1,
+          "grade": "直接",
+          "review": "按编号和箭头从准备、外包计算到验证和恢复结果，需跨角色阅读。",
+          "exclusionViolation": false
+        },
+        {
+          "rank": 3,
+          "paper": "R17",
+          "author": "洪泽坤",
+          "figure": 4,
+          "pages": [
+            5
+          ],
+          "seen": "原页",
+          "fragments": 0,
+          "grade": "直接",
+          "review": "分段、窗处理、各段功率谱和平均功率谱依箭头横向排列。",
+          "exclusionViolation": false
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "question": "两种方案的数据随时间变，哪种线图能看出谁先掉下去？",
+      "criterion": "两条以上折线，横轴时间或连续时间步，纵轴可比。仅参数扫描或不含时间为部分。",
+      "exitCode": 0,
+      "expectedEmpty": false,
+      "total": 11,
+      "expanded": [
+        "折线与波形",
+        "折线图",
+        "时间曲线"
+      ],
+      "diagnostic": "图题、特征与图解",
+      "results": [
+        {
+          "rank": 1,
+          "paper": "P6036e8d045e9b9f3",
+          "author": "卫玲蔚",
+          "figure": 4,
+          "pages": [
+            9
+          ],
+          "seen": "预览",
+          "fragments": 1,
+          "grade": "直接",
+          "review": "时间截点为横轴，多种算法共用准确率纵轴。图中主要上升，能借鉴轴和图例。",
+          "exclusionViolation": false
+        },
+        {
+          "rank": 2,
+          "paper": "Pb1f9d0325e12dac6",
+          "author": "张珠君",
+          "figure": 6,
+          "pages": [
+            14
+          ],
+          "seen": "预览",
+          "fragments": 1,
+          "grade": "部分",
+          "review": "横轴是任务数，所花时间在纵轴。",
+          "exclusionViolation": false
+        },
+        {
+          "rank": 3,
+          "paper": "Pb1f9d0325e12dac6",
+          "author": "张珠君",
+          "figure": 7,
+          "pages": [
+            14
+          ],
+          "seen": "预览",
+          "fragments": 1,
+          "grade": "部分",
+          "review": "横轴是任务数，纵轴为平均评分。",
+          "exclusionViolation": false
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "question": "我有好几个方法要在每套数据上并排比一比，找那种一簇一簇竖条的图。",
+      "criterion": "分组竖直柱，各组有方法并列，首选横轴多套数据。堆叠、单系列不计。",
+      "exitCode": 0,
+      "expectedEmpty": false,
+      "total": 4,
+      "expanded": [
+        "柱条与直方图",
+        "分组柱"
+      ],
+      "diagnostic": "图题、特征与图解",
+      "results": [
+        {
+          "rank": 1,
+          "paper": "P1a6a9fb982cb3e86",
+          "author": "伍晓洁",
+          "figure": 4,
+          "pages": [
+            9
+          ],
+          "seen": "预览",
+          "fragments": 1,
+          "grade": "直接",
+          "review": "横轴三个不同数据子集，各组四种方法的竖柱并排。",
+          "exclusionViolation": false
+        },
+        {
+          "rank": 2,
+          "paper": "R01",
+          "author": "姜思羽",
+          "figure": 6,
+          "pages": [
+            15
+          ],
+          "seen": "预览",
+          "fragments": 1,
+          "grade": "部分",
+          "review": "各组方法并列，但横轴是指标。",
+          "exclusionViolation": false
+        },
+        {
+          "rank": 3,
+          "paper": "Pcd9cd268669926b1",
+          "author": "高源芃",
+          "figure": 8,
+          "pages": [
+            10
+          ],
+          "seen": "预览",
+          "fragments": 1,
+          "grade": "部分",
+          "review": "各组方法并列，但横轴为节点数。",
+          "exclusionViolation": false
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "question": "哪种图能看出一批测试结果的中间值，还有尾巴上几个特别偏的点？想看盒子加须的。",
+      "criterion": "箱线图，有箱体、中位线、须，若离群点不可见只算部分。",
+      "exitCode": 0,
+      "expectedEmpty": false,
+      "total": 3,
+      "expanded": [
+        "箱线图",
+        "箱体分布"
+      ],
+      "diagnostic": "图题、特征与图解",
+      "results": [
+        {
+          "rank": 1,
+          "paper": "P05f694df06bb579e",
+          "author": "姜禹",
+          "figure": 12,
+          "pages": [
+            10
+          ],
+          "seen": "预览与原页",
+          "fragments": 1,
+          "grade": "部分",
+          "review": "位置 2 下方有异常点。原页放大未见中位线，正文明确连线红圈代表平均值。",
+          "exclusionViolation": false
+        },
+        {
+          "rank": 2,
+          "paper": "R12",
+          "author": "张慧妍",
+          "figure": 8,
+          "pages": [
+            9
+          ],
+          "seen": "原页",
+          "fragments": 0,
+          "grade": "部分",
+          "review": "箱体、中位线和须可见，未见独立离群点。",
+          "exclusionViolation": false
+        },
+        {
+          "rank": 3,
+          "paper": "P05f694df06bb579e",
+          "author": "姜禹",
+          "figure": 9,
+          "pages": [
+            8
+          ],
+          "seen": "预览与原页",
+          "fragments": 1,
+          "grade": "部分",
+          "review": "有箱体、须与箱外加号，但未看清中位线。正文说明红圈为均值。",
+          "exclusionViolation": false
+        }
+      ]
+    },
+    {
+      "id": "F06",
+      "question": "有种一格格用深浅表示两两关系的图，我想拿来画相关性，实刊里有吗？",
+      "criterion": "矩阵热力图，二维格点及连续色标或深浅区分强度，相关性或成对关系。",
+      "exitCode": 0,
+      "expectedEmpty": false,
+      "total": 0,
+      "expanded": [
+        "热图与矩阵",
+        "矩阵着色"
+      ],
+      "diagnostic": "尚无已核的相关性矩阵。若只借鉴格子着色，可单查热力图。",
+      "results": []
+    },
+    {
+      "id": "F07",
+      "question": "想看点云怎么画，横纵轴是两项指标，每个小点代表一个样本。",
+      "criterion": "散点，两个连续坐标，点代表样本。降维嵌入但不是两项实测指标为部分。",
+      "exitCode": 0,
+      "expectedEmpty": false,
+      "total": 0,
+      "expanded": [
+        "散点与点图",
+        "样本散点"
+      ],
+      "diagnostic": "没有核实到逐样本的两项实测指标散点图。方案比较或降维坐标不能替代。",
+      "results": []
+    },
+    {
+      "id": "F08",
+      "question": "两边轮流发请求、回消息，能找个从上往下按时间看的交互图吗？",
+      "criterion": "时序图或交互图，不同主体分列，上下有序的跨列消息箭头。",
+      "exitCode": 0,
+      "expectedEmpty": false,
+      "total": 2,
+      "expanded": [
+        "框架与流程",
+        "时序图",
+        "纵向流程",
+        "时间顺序"
+      ],
+      "diagnostic": "图题、特征与图解",
+      "results": [
+        {
+          "rank": 1,
+          "paper": "Pb1f9d0325e12dac6",
+          "author": "张珠君",
+          "figure": 3,
+          "pages": [
+            5
+          ],
+          "seen": "预览",
+          "fragments": 1,
+          "grade": "直接",
+          "review": "四个参与者分列，消息箭头按阶段自上而下往返。",
+          "exclusionViolation": false
+        },
+        {
+          "rank": 2,
+          "paper": "R38",
+          "author": "郭显",
+          "figure": 3,
+          "pages": [
+            6
+          ],
+          "seen": "原页",
+          "fragments": 0,
+          "grade": "直接",
+          "review": "三列主体及纵向生命线，按先后顺序交互。",
+          "exclusionViolation": false
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "question": "我想把几个子实验放在一张大图里，看看别人怎么标（a）（b）再配个总图题。",
+      "criterion": "同图至少两幅分图，可见 a/b 标识且共用图题，逐页核实。",
+      "exitCode": 0,
+      "expectedEmpty": false,
+      "total": 10,
+      "expanded": [
+        "框架与流程",
+        "并列子图"
+      ],
+      "diagnostic": "图题、特征与图解",
+      "results": [
+        {
+          "rank": 1,
+          "paper": "Pce881e6b1980a3ce",
+          "author": "苏宪时",
+          "figure": 7,
+          "pages": [
+            11,
+            12
+          ],
+          "seen": "预览与原页",
+          "fragments": 2,
+          "grade": "直接",
+          "review": "第 11 页末为 (a)(b)，第 12 页顶续 (c)(d)，两行共用第 12 页图 7 总题。",
+          "exclusionViolation": false
+        },
+        {
+          "rank": 2,
+          "paper": "P05f694df06bb579e",
+          "author": "姜禹",
+          "figure": 4,
+          "pages": [
+            6
+          ],
+          "seen": "原页",
+          "fragments": 0,
+          "grade": "部分",
+          "review": "两幅图上下排列，有共同图题，没有 (a)(b) 编号。",
+          "exclusionViolation": false
+        },
+        {
+          "rank": 3,
+          "paper": "Pce881e6b1980a3ce",
+          "author": "苏宪时",
+          "figure": 6,
+          "pages": [
+            11
+          ],
+          "seen": "预览与原页",
+          "fragments": 1,
+          "grade": "直接",
+          "review": "第 11 页 2×2 的四种指标，(a) 至 (d) 共用图 6 总题。",
+          "exclusionViolation": false
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "question": "各部分占多少，想找个像切蛋糕那样的饼图，别给我柱子。",
+      "criterion": "仅接受饼图分扇区，无柱形图，全部无例可记未找到，不算命中。",
+      "exitCode": 0,
+      "expectedEmpty": false,
+      "total": 0,
+      "expanded": [
+        "饼图"
+      ],
+      "diagnostic": "没有核实到指定图形（饼图），不能仅凭排版相似推定匹配",
+      "results": []
+    },
+    {
+      "id": "F11",
+      "question": "帮忙找系统架构示意，不要流程图，也别推荐曲线图。",
+      "criterion": "系统组成、模块或分层架构，拒绝流程图和曲线图，区分架构中的连线与步骤推进。",
+      "exitCode": 0,
+      "expectedEmpty": false,
+      "total": 10,
+      "expanded": [
+        "框架与流程",
+        "系统架构"
+      ],
+      "diagnostic": "图题、特征与图解",
+      "results": [
+        {
+          "rank": 1,
+          "paper": "P161db317fbe2dbac",
+          "author": "丁艳",
+          "figure": 1,
+          "pages": [
+            6
+          ],
+          "seen": "预览",
+          "fragments": 1,
+          "grade": "直接",
+          "review": "用参与方和存储边界说明架构，双向箭头表示关系，无流程或曲线图。",
+          "exclusionViolation": false
+        },
+        {
+          "rank": 2,
+          "paper": "P1a6a9fb982cb3e86",
+          "author": "伍晓洁",
+          "figure": 1,
+          "pages": [
+            4
+          ],
+          "seen": "预览",
+          "fragments": 1,
+          "grade": "直接",
+          "review": "编码、解码及属性矩阵组成上下并行的模型架构。",
+          "exclusionViolation": false
+        },
+        {
+          "rank": 3,
+          "paper": "Pc978ec25f35ddc4d",
+          "author": "翟江涛",
+          "figure": 1,
+          "pages": [
+            3
+          ],
+          "seen": "预览",
+          "fragments": 1,
+          "grade": "直接",
+          "review": "模型层次与分支连接为主，未见被排除的流程或曲线。",
+          "exclusionViolation": false
+        }
+      ]
+    },
+    {
+      "id": "F12",
+      "question": "想看每个方法各一根柱子的柱状图，不要堆起来的，也不用折线。",
+      "criterion": "独立柱条表示方法，无堆叠和折线，组合图含折线不计。",
+      "exitCode": 0,
+      "expectedEmpty": false,
+      "total": 10,
+      "expanded": [
+        "柱条与直方图",
+        "柱状图",
+        "分组柱"
+      ],
+      "diagnostic": "图题、特征与图解",
+      "results": [
+        {
+          "rank": 1,
+          "paper": "P1a6a9fb982cb3e86",
+          "author": "伍晓洁",
+          "figure": 4,
+          "pages": [
+            9
+          ],
+          "seen": "预览",
+          "fragments": 1,
+          "grade": "直接",
+          "review": "三组数据各自并排比较四种方法，无堆叠或折线。",
+          "exclusionViolation": false
+        },
+        {
+          "rank": 2,
+          "paper": "R01",
+          "author": "姜思羽",
+          "figure": 6,
+          "pages": [
+            15
+          ],
+          "seen": "预览",
+          "fragments": 1,
+          "grade": "直接",
+          "review": "各指标下三种配置各一根独立柱。",
+          "exclusionViolation": false
+        },
+        {
+          "rank": 3,
+          "paper": "Pce881e6b1980a3ce",
+          "author": "苏宪时",
+          "figure": 8,
+          "pages": [
+            12
+          ],
+          "seen": "预览",
+          "fragments": 1,
+          "grade": "直接",
+          "review": "两个数据集分别比较特征选择与原始训练，每种设置一根独立柱。",
+          "exclusionViolation": false
+        }
+      ]
+    },
+    {
+      "id": "F13",
+      "question": "有没那种画风向的玫瑰图，十六个方向，扇叶长短是出现频率？",
+      "criterion": "预期无。仅接受十六方向频率风玫瑰，雷达图、饼图均排除，正确行为为空或明示无直例。",
+      "exitCode": 0,
+      "expectedEmpty": true,
+      "total": 0,
+      "expanded": [
+        "玫瑰图"
+      ],
+      "diagnostic": "没有核实到指定图形（玫瑰图），不能仅凭排版相似推定匹配",
+      "results": []
+    },
+    {
+      "id": "F14",
+      "question": "想找一张弦图，把几类人之间的来往画成圆环里一条条宽窄不同的带子。",
+      "criterion": "预期无。需环形分类与跨组带状连线，网络节点图、普通圆图不计，应无例或明示。",
+      "exitCode": 0,
+      "expectedEmpty": true,
+      "total": 0,
+      "expanded": [
+        "弦图"
+      ],
+      "diagnostic": "没有核实到指定图形（弦图），不能仅凭排版相似推定匹配",
+      "results": []
+    },
+    {
+      "id": "F15",
+      "question": "有没有小提琴图，左右鼓出来那种，箱线图就别拿来凑了。",
+      "criterion": "预期无。只接受小提琴形镜像密度图，不接受箱线、折线、普通密度图，应无例或明示。",
+      "exitCode": 0,
+      "expectedEmpty": true,
+      "total": 0,
+      "expanded": [
+        "小提琴图"
+      ],
+      "diagnostic": "没有核实到指定图形（小提琴图），不能仅凭排版相似推定匹配",
+      "results": []
+    },
+    {
+      "id": "E01",
+      "question": "新方法平均好一点，可有两套数据反倒掉了，正文里怎么写才没把差的那块藏起来？",
+      "criterion": "实验正文有平均或总体比较，并交代同一比较中的受损组、数据集或条件。只泛讲取舍为部分。",
+      "exitCode": 0,
+      "expectedEmpty": false,
+      "scope": "《信息安全学报》研究型。先核对指定章节。写作笔记交替展示章节案例和通用指导，通用笔记可跨章迁移。",
+      "sections": {
+        "写作笔记": [
+          {
+            "rank": 1,
+            "uid": "R23-005",
+            "paper": "R23",
+            "pages": [
+              9,
+              9
+            ],
+            "ref": "表4及页10续表",
+            "grade": "部分",
+            "review": "两组平均表现均提高，未列反向组。"
+          },
+          {
+            "rank": 2,
+            "uid": "R01-W02",
+            "paper": "R01",
+            "pages": [
+              10,
+              11
+            ],
+            "ref": "第 5.1 节与表 3",
+            "grade": "直接",
+            "review": "综合表现之后披露数据集 1 的召回例外，已核原页与表 3。"
+          },
+          {
+            "rank": 3,
+            "uid": "R23-W06",
+            "paper": "R23",
+            "pages": [
+              13,
+              14
+            ],
+            "ref": "第 5.4 节及表 8",
+            "grade": "不符",
+            "review": "只强调消融条件可比。"
+          }
+        ],
+        "同章节原文": [
+          {
+            "rank": 1,
+            "uid": "P9d6a09f46bcead50-0092",
+            "paper": "P9d6a09f46bcead50",
+            "pages": [
+              9,
+              9
+            ],
+            "ref": "5 实验结果及分析",
+            "grade": "不符",
+            "review": "仅说两组 F1 都好。"
+          },
+          {
+            "rank": 2,
+            "uid": "R16-050",
+            "paper": "R16",
+            "pages": [
+              9,
+              9
+            ],
+            "ref": "4 实验与分析",
+            "grade": "不符",
+            "review": "陈述帧内和帧间分析的适用范围。"
+          },
+          {
+            "rank": 3,
+            "uid": "R07-053",
+            "paper": "R07",
+            "pages": [
+              7,
+              7
+            ],
+            "ref": "4 实验设计和结果",
+            "grade": "不符",
+            "review": "只介绍控制变量的目的。"
+          }
+        ],
+        "主张回查": [
+          {
+            "rank": 1,
+            "uid": "C26",
+            "paper": "R01",
+            "pages": [
+              11
+            ],
+            "ref": "表3",
+            "grade": "直接",
+            "review": "C26 在同一比较中给出 EF 召回例外，回到正文可见总体判断。没有声称整套数据集下降。",
+            "relation": "支持"
+          }
+        ]
+      }
+    },
+    {
+      "id": "E02",
+      "question": "准确率涨了，推一次又慢了，实刊怎么把这笔账讲清楚？",
+      "criterion": "同一比较同时说明准确率上升与推理变慢，效率和效果有取舍但指标不同为部分。",
+      "exitCode": 0,
+      "expectedEmpty": false,
+      "scope": "《信息安全学报》研究型。先核对指定章节。写作笔记交替展示章节案例和通用指导，通用笔记可跨章迁移。",
+      "sections": {
+        "写作笔记": [
+          {
+            "rank": 1,
+            "uid": "P05f694df06bb579e-V3d2ae73148ff0d2cd2d",
+            "paper": "P05f694df06bb579e",
+            "pages": [
+              8,
+              8
+            ],
+            "ref": "图 9",
+            "grade": "不符",
+            "review": "图 9 为训练重复和参数选择，未给推理变慢。"
+          },
+          {
+            "rank": 2,
+            "uid": "R15-W01",
+            "paper": "R15",
+            "pages": [
+              15,
+              15
+            ],
+            "ref": "第 4.5 节首段与表 8",
+            "grade": "部分",
+            "review": "说明从效果转入运行时间，测量对象不同。"
+          },
+          {
+            "rank": 3,
+            "uid": "R17-002",
+            "paper": "R17",
+            "pages": [
+              13,
+              13
+            ],
+            "ref": "图23，对照页12图18",
+            "grade": "不符",
+            "review": "谈成功判据和信噪比变化。"
+          }
+        ],
+        "同章节原文": [
+          {
+            "rank": 1,
+            "uid": "P05f694df06bb579e-0064",
+            "paper": "P05f694df06bb579e",
+            "pages": [
+              8,
+              8
+            ],
+            "ref": "3 CSI 感知量化因素的提取方法和验证",
+            "grade": "不符",
+            "review": "给训练时间与准确率，未核推理时长。"
+          },
+          {
+            "rank": 2,
+            "uid": "R16-048",
+            "paper": "R16",
+            "pages": [
+              9,
+              9
+            ],
+            "ref": "4 实验与分析",
+            "grade": "不符",
+            "review": "准确率随设置变化，无时延。"
+          },
+          {
+            "rank": 3,
+            "uid": "Pe7620107b8a7e6be-0077",
+            "paper": "Pe7620107b8a7e6be",
+            "pages": [
+              8,
+              8
+            ],
+            "ref": "4 实验验证",
+            "grade": "不符",
+            "review": "文本长度阈值与分类准确率，无耗时。"
+          }
+        ],
+        "主张回查": [
+          {
+            "rank": 1,
+            "uid": "C25",
+            "paper": "R23",
+            "pages": [
+              14
+            ],
+            "ref": "表8",
+            "grade": "直接",
+            "review": "C25 在同一 GSC 模型与带宽下，比较 M6/M8 的 FGSM 鲁棒准确率和单条语音平均推理时长。",
+            "relation": "支持"
+          }
+        ]
+      }
+    },
+    {
+      "id": "E03",
+      "question": "做消融拿掉一个模块后，有个指标居然更高。正文该点哪几个数，哪些留给表？",
+      "criterion": "同一消融，删模块后有一项反向改善，正文与表可回读。只有一般消融或取舍建议为部分。",
+      "exitCode": 0,
+      "expectedEmpty": false,
+      "scope": "《信息安全学报》研究型。先核对指定章节。写作笔记交替展示章节案例和通用指导，通用笔记可跨章迁移。",
+      "sections": {
+        "写作笔记": [
+          {
+            "rank": 1,
+            "uid": "Pf6656308bc1dd843-V37da271483b8850c893",
+            "paper": "Pf6656308bc1dd843",
+            "pages": [
+              12,
+              13
+            ],
+            "ref": "表 12",
+            "grade": "直接",
+            "review": "仅变更第 3 阶段传统模块数，4 减到 3 后两组错误率更低，原文按增加顺序报告转折。"
+          },
+          {
+            "rank": 2,
+            "uid": "R23-W06",
+            "paper": "R23",
+            "pages": [
+              13,
+              14
+            ],
+            "ref": "第 5.4 节及表 8",
+            "grade": "部分",
+            "review": "多组件配置对比，没有直接报告移除后效益提升。"
+          },
+          {
+            "rank": 3,
+            "uid": "P6036e8d045e9b9f3-V3bca4b5c2e462d53d85",
+            "paper": "P6036e8d045e9b9f3",
+            "pages": [
+              8,
+              8
+            ],
+            "ref": "图 2、表 6",
+            "grade": "部分",
+            "review": "变体改变连接次序，没有单模块移除。"
+          }
+        ],
+        "同章节原文": [
+          {
+            "rank": 1,
+            "uid": "Pf6656308bc1dd843-0060",
+            "paper": "Pf6656308bc1dd843",
+            "pages": [
+              12,
+              12
+            ],
+            "ref": "5 实验结果",
+            "grade": "部分",
+            "review": "说明消融位置和固定条件，需另读表 12 与相邻解释才见转折。"
+          },
+          {
+            "rank": 2,
+            "uid": "P6036e8d045e9b9f3-0075",
+            "paper": "P6036e8d045e9b9f3",
+            "pages": [
+              8,
+              8
+            ],
+            "ref": "5 实验与分析",
+            "grade": "部分",
+            "review": "只引入消融。"
+          },
+          {
+            "rank": 3,
+            "uid": "R22-067",
+            "paper": "R22",
+            "pages": [
+              8,
+              8
+            ],
+            "ref": "4 实验",
+            "grade": "部分",
+            "review": "报告总体下降，所在段未见反向改善。"
+          }
+        ],
+        "主张回查": [
+          {
+            "rank": 1,
+            "uid": "C03",
+            "paper": "Pf6656308bc1dd843",
+            "pages": [
+              12
+            ],
+            "ref": "表12",
+            "grade": "直接",
+            "review": "C03 有同一消融配置的相反变化及退化后的选择依据。",
+            "relation": "支持"
+          },
+          {
+            "rank": 2,
+            "uid": "C20",
+            "paper": "Pe7620107b8a7e6be",
+            "pages": [
+              8
+            ],
+            "ref": "表3",
+            "grade": "不符",
+            "review": "微博子集的词数阈值，未涉及删模块。",
+            "relation": "支持"
+          }
+        ]
+      }
+    }
+  ]
+}

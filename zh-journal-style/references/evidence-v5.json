@@ -1,0 +1,754 @@
+{
+  "schema": 1,
+  "claims": [
+    {
+      "id": "C17",
+      "paper": "R07",
+      "sha": "3cd775936ff7d00306d95cc6a56c6387c4b8b334034f316c627b2c30af3d3d8e",
+      "question": "参数扫描时如何说明阈值的取舍和回落",
+      "claim": "用趋势转折和相邻取值说明选点。",
+      "condition": "ImageNet VID 上固定基础检测器与输入尺寸，改变分类置信度阈值。",
+      "target": "图3",
+      "page": 6,
+      "part": "曲线红点 0.3 和两侧采样点",
+      "observed": "mAP 在选点附近处于高位，继续提高阈值后回落。",
+      "limit": "相邻点接近，不能断言此处是唯一最优解，更不能把其他筛选阈值当成横轴。",
+      "advice": "保留该实验选点和回落方向，完整扫描序列放图中。",
+      "relation": "支持",
+      "visual_uid": "R07-V3f75df4dd6637e29edd",
+      "region": [
+        0.081,
+        0.591,
+        0.49,
+        0.795
+      ],
+      "sources": [
+        {
+          "uid": "R07-046",
+          "section": "实验",
+          "pages": [
+            6,
+            6
+          ],
+          "digest": "f175155f37e02f897217550cda316832b3594a5c1cba40ce370145bd7c1c0ca5"
+        },
+        {
+          "uid": "R07-047",
+          "section": "实验",
+          "pages": [
+            6,
+            6
+          ],
+          "digest": "f15c65852d76476e6440788e9b6312e2ad3015c41622e1b9131cdec93a18ab0d"
+        },
+        {
+          "uid": "R07-048",
+          "section": "实验",
+          "pages": [
+            6,
+            6
+          ],
+          "digest": "6bc8a4086c7e8360259eeb359008796fca168ff038d8a2ddfb59d5b42544027a"
+        }
+      ]
+    },
+    {
+      "id": "C18",
+      "paper": "R07",
+      "sha": "3cd775936ff7d00306d95cc6a56c6387c4b8b334034f316c627b2c30af3d3d8e",
+      "question": "速度和精度的取舍怎样写，实时性需要什么条件",
+      "claim": "用帧率门槛筛选可用方案，再比较精度。",
+      "condition": "原文采用超过 20 fps 作为实时性的判断条件，比较各方案的 fps 与 mAP。",
+      "target": "图4",
+      "page": 7,
+      "part": "散点图的横纵坐标、YOLOv5 与 YOLOv5+Ours 的两个点",
+      "observed": "后处理方案的 mAP 更高，帧率有所降低，仍超过该文的门槛。",
+      "limit": "这里没有证明该方案同时最快且最准。帧率门槛取决于应用和测试环境。",
+      "advice": "交代门槛、高精度带来的代价和仍然达标的条件。",
+      "relation": "支持",
+      "visual_uid": "R07-V32361a0760eb40124d3",
+      "region": [
+        0.249,
+        0.233,
+        0.744,
+        0.439
+      ],
+      "sources": [
+        {
+          "uid": "R07-052",
+          "section": "实验",
+          "pages": [
+            7,
+            7
+          ],
+          "digest": "f1da41c43bb61e7fb37a605539e6a33813702f2a0245959b7b5f3a71f0c8ed58"
+        }
+      ]
+    },
+    {
+      "id": "C19",
+      "paper": "P05f694df06bb579e",
+      "sha": "05f694df06bb579ed5acccdbc2e9ef2e81315728658075e9f332127ec2870ddd",
+      "question": "箱线图上的均值和分布怎样一起概括",
+      "claim": "先说明每组重复次数及标记含义，再指出均值高低。",
+      "condition": "比较四个位置的识别准确率，每个位置 40 次，共 160 次。",
+      "target": "图12",
+      "page": 10,
+      "part": "四个箱体及红色圆圈连线，重点看位置 1 和位置 3",
+      "observed": "沿均值连线看，位置 1 最高、位置 3 最低。箱体和须另示分布。",
+      "limit": "均值连线与中位数含义不同。仅凭箱体不能宣称有统计显著性。",
+      "advice": "保留重复次数和极值组，完整分布留在图面。",
+      "relation": "支持",
+      "visual_uid": "P05f694df06bb579e-V309c947ca155527485c",
+      "region": [
+        0.089,
+        0.151,
+        0.475,
+        0.36
+      ],
+      "sources": [
+        {
+          "uid": "P05f694df06bb579e-0077",
+          "section": "实验",
+          "pages": [
+            10,
+            10
+          ],
+          "digest": "ee444a86fb7ae330a95b28fb5cf89de531884568c1c6ddd2a681ef0c17c47cb9"
+        },
+        {
+          "uid": "P05f694df06bb579e-0078",
+          "section": "实验",
+          "pages": [
+            10,
+            10
+          ],
+          "digest": "53272ed67406d6cc18ea23ccba03d89e928ef29fcd14c296e36e93ba2cd2d2de"
+        }
+      ]
+    },
+    {
+      "id": "C20",
+      "paper": "Pe7620107b8a7e6be",
+      "sha": "e7620107b8a7e6be3e373e011f605f27d16a23f906adfe154838e3be8d9d85d1",
+      "question": "分组指标越来越高时正文能只报首尾吗",
+      "claim": "用首尾两个门槛说明同一指标的整体方向，同时交代样本筛选。",
+      "condition": "微博数据集，仅使用知识特征。按分词后词数的下限取子集。",
+      "target": "表3",
+      "page": 8,
+      "part": "长度大于 2 和大于 80 两行的准确率列，并检查中间三行",
+      "observed": "首尾准确率为 0.67 和 0.78，中间三个门槛的值依次升高。",
+      "limit": "子集有交叠且构成变化。不能推为给同一条文本加词会使识别率提升。",
+      "advice": "正文说明筛选条件与首尾差异。其他指标和中间读数放在表里。",
+      "relation": "支持",
+      "visual_uid": "Pe7620107b8a7e6be-V3f482187df4408eaca1",
+      "region": [
+        0.078,
+        0.366,
+        0.492,
+        0.566
+      ],
+      "sources": [
+        {
+          "uid": "Pe7620107b8a7e6be-0076",
+          "section": "实验",
+          "pages": [
+            7,
+            8
+          ],
+          "digest": "2aba922103edab73cb008b43fb77492e529dc38437a03e6ce00354c41e92b117"
+        },
+        {
+          "uid": "Pe7620107b8a7e6be-0077",
+          "section": "实验",
+          "pages": [
+            8,
+            8
+          ],
+          "digest": "1e83010961d2f0391d2a2c33cfe66ef2d484f2b3fafe05a5337ade6452bd7778"
+        }
+      ]
+    },
+    {
+      "id": "C21",
+      "paper": "P1a6a9fb982cb3e86",
+      "sha": "1a6a9fb982cb3e86823c92e4913b0f0dd28dd566bbc14d38cd1066f880a695dd",
+      "question": "分组柱状图怎么用黑白纹理展示多组结果",
+      "claim": "以相同柱序和纹理展示各组相对位置，正文提炼共同趋势。",
+      "condition": "CTU-13 的三个过采样子集，四种方法用同一 AUC 指标对照。",
+      "target": "图4",
+      "page": 9,
+      "part": "图例、三组柱顶标注和每组最右侧柱",
+      "observed": "ResDAE 在图示三个子集中的柱顶标注值均最高。",
+      "limit": "只限所列三个子集。没有显著性检验就不由柱高推断统计显著。复用前另核坐标刻度。",
+      "advice": "用一句话说清组间一致的方向。图例标出方法，关键读数留在柱顶。",
+      "relation": "支持",
+      "visual_uid": "P1a6a9fb982cb3e86-V32de634089e0b4ded04",
+      "region": [
+        0.509,
+        0.38,
+        0.925,
+        0.602
+      ],
+      "sources": [
+        {
+          "uid": "P1a6a9fb982cb3e86-0055",
+          "section": "实验",
+          "pages": [
+            9,
+            9
+          ],
+          "digest": "09d6786266253c1d586bbe245d972efec44f149d8534412e08c221b3e76541a2"
+        },
+        {
+          "uid": "P1a6a9fb982cb3e86-0058",
+          "section": "实验",
+          "pages": [
+            9,
+            9
+          ],
+          "digest": "8b2594b5e9ecaf543e6ea98be12a8d51c766d6bdfb3c9f3a5f46952dcd4254d0"
+        }
+      ]
+    },
+    {
+      "id": "C22",
+      "paper": "R07",
+      "sha": "3cd775936ff7d00306d95cc6a56c6387c4b8b334034f316c627b2c30af3d3d8e",
+      "question": "混淆矩阵的子图编号有重复，怎样区分错分和漏检",
+      "claim": "左右子图用方法名核对。错分类别和背景行分开看。",
+      "condition": "在同一预测分布中，横轴是真实类别，纵轴是预测类别。",
+      "target": "图5",
+      "page": 8,
+      "part": "两个子图的下标、主对角线、非对角区域和末行",
+      "observed": "左右题签重复标为 (a)，正文则以 (a) 和 (b) 区分。末行单列背景。",
+      "limit": "仅凭子图字母无法唯一指向流程。颜色深浅不能替代确切错分数和漏检数。",
+      "advice": "核查子图字母、左右顺序和方法名。先修正对应关系，再写定量结论。",
+      "relation": "限制",
+      "visual_uid": "R07-V3c89ebbb10d5ace028d",
+      "region": [
+        0.08,
+        0.522,
+        0.919,
+        0.792
+      ],
+      "sources": [
+        {
+          "uid": "R07-060",
+          "section": "实验",
+          "pages": [
+            8,
+            8
+          ],
+          "digest": "7d12380da43c68d4a05663fd89a9a438fa23037a88112ddfb586fdda00d815da"
+        },
+        {
+          "uid": "R07-061",
+          "section": "实验",
+          "pages": [
+            8,
+            8
+          ],
+          "digest": "bbefb27f0a3a9a8b4892decf5818fddb2380fcab38c665565d4cc20c3a37e15f"
+        }
+      ]
+    },
+    {
+      "id": "C23",
+      "paper": "R20",
+      "sha": "3125af354c254d44bad5d11f7d5e0e010cca42a96aa2bdeb456a2da6bb101f29",
+      "question": "双纵轴图上的分类时延能直接读为微秒吗",
+      "claim": "报告时延时先核对纵轴的变换方式和测量单位。",
+      "condition": "左轴为精确度，右轴为单条网络流延迟取自然对数。说明文字由前一页延续。",
+      "target": "图5",
+      "page": 12,
+      "part": "右侧纵轴、图例及各方法的标记",
+      "observed": "两条曲线量纲不同，右轴的负值来自取对数。",
+      "limit": "图中右轴不能直接读成原始延迟，也不能用曲线交点判断两指标相等。",
+      "advice": "分别说明精确度和单条延迟的含义。报告原始耗时须另核表格和正文。",
+      "relation": "限制",
+      "visual_uid": "R20-V3e53642bb371b100435",
+      "region": [
+        0.109,
+        0.087,
+        0.455,
+        0.251
+      ],
+      "sources": [
+        {
+          "uid": "R20-117",
+          "section": "实验",
+          "pages": [
+            11,
+            12
+          ],
+          "digest": "c2890c0e4835f706622fdda2c9d0cd81aa0b957dffce176525033996ed794cc3"
+        }
+      ]
+    },
+    {
+      "id": "C24",
+      "paper": "R20",
+      "sha": "3125af354c254d44bad5d11f7d5e0e010cca42a96aa2bdeb456a2da6bb101f29",
+      "question": "总延迟和单条耗时的表文数字冲突，差一个小数点怎么办",
+      "claim": "同一配置总延迟的表值与正文不一致。",
+      "condition": "全量测试数据，核对 RM(no th) 的总延迟列，单位为秒。单条网络流延迟另以微秒计。",
+      "target": "表3",
+      "page": 11,
+      "part": "表 3 倒数第二行的总延迟列与左栏末段",
+      "observed": "表中为 0.05702 s，正文为约 0.5702 s。两个数相差 10 倍。",
+      "limit": "未取得原始记录或勘误前，不选用其中任一值，也不以此计算加速比。",
+      "advice": "保留两处位置并标记冲突。用原始计时记录核实单位、配置和小数点。",
+      "relation": "冲突",
+      "visual_uid": "R20-V375837a6e62cf54cbe8",
+      "region": [
+        0.512,
+        0.211,
+        0.922,
+        0.504
+      ],
+      "sources": [
+        {
+          "uid": "R20-110",
+          "section": "实验",
+          "pages": [
+            11,
+            11
+          ],
+          "digest": "6f7095a4293bcaa5d920a53d73774f6f3523dc3be3e6a4f60ec0df202dcefa11"
+        },
+        {
+          "uid": "R20-113",
+          "section": "实验",
+          "pages": [
+            11,
+            11
+          ],
+          "digest": "67188414e6a30ca6b3c88413ce613ebce409c1d1d3d948987ef31ecb0908c024"
+        },
+        {
+          "uid": "R20-115",
+          "section": "实验",
+          "pages": [
+            11,
+            11
+          ],
+          "digest": "0e0ca20715a2fec73e897cc14dc826cbcbed967b39a77e20ef10d4712aa055f8"
+        }
+      ]
+    },
+    {
+      "id": "C25",
+      "paper": "R23",
+      "sha": "dbdcd710244c5134cf17b0be46c542da38190575da0fdfab592c6eda3d42c866",
+      "question": "准确率提升但推理变慢，怎样写清代价",
+      "claim": "在同一配置对照中，准确率的提升伴随单条命令平均推理时间增加。",
+      "condition": "GSC 数据集、WideResNet28_10，固定带宽 1024，对照 M6 与 M8。",
+      "target": "表8",
+      "page": 14,
+      "part": "M6 与 M8 两行中的鲁棒准确率、推理时长和参数量列",
+      "observed": "以 FGSM 列为例，90.11% 提高到 91.21%，单条命令平均推理时长从 174 ms 增到 179 ms。",
+      "limit": "这是两组配置的比较。时延增加 5 ms，准确率提高 1.10 个百分点。不能据此宣称所有场景都更快。",
+      "advice": "把同一组的收益和代价写在一起，其余配置和另两项准确率保留在表内。",
+      "relation": "支持",
+      "table": {
+        "caption": "消融实验结果",
+        "mention": 13,
+        "topic": "精度与时延"
+      },
+      "visual_uid": "R23-V5-T8",
+      "region": [
+        0.079,
+        0.067,
+        0.926,
+        0.316
+      ],
+      "sources": [
+        {
+          "uid": "R23-089",
+          "section": "实验",
+          "pages": [
+            13,
+            13
+          ],
+          "digest": "af5146664c1553536b74ddf72c095e4ef74bc29843b527f59c5a5950fee53d36"
+        },
+        {
+          "uid": "R23-092",
+          "section": "实验",
+          "pages": [
+            13,
+            13
+          ],
+          "digest": "8ea9c432e8713037eda3ae01607fe7bdb2b9dd1a8f2869eb251050bb2756137f"
+        },
+        {
+          "uid": "R23-093",
+          "section": "实验",
+          "pages": [
+            13,
+            14
+          ],
+          "digest": "a76552d42722d14272b055dbace2f2d33cf89eae2390aef7815e6a274916712e"
+        }
+      ]
+    },
+    {
+      "id": "C26",
+      "paper": "R01",
+      "sha": "b25d55bc59ed73bfb7de8e21b8b1ca7c0b58ffbaaa451ed411bebfc7439c44dd",
+      "question": "平均表现上升，个别数据集或分组反而下降怎么写",
+      "claim": "整体表现后紧跟分组指标的反例，点明与谁相比。",
+      "condition": "只比较数据集 1 的同一类别，与同一基准对照 F1 和召回率。",
+      "target": "表3",
+      "page": 11,
+      "part": "表上半部 EF 分组中的两行及 F1、Recall 两列",
+      "observed": "与 BiGAS 相比，ConSelect 的 F1 更高，但召回率为 70.07%，低于对方的 81.48%。",
+      "limit": "这个例子是分组指标方向不同。不能把个别类别的差异扩展为整个数据集下降，不能据此推断原因。",
+      "advice": "总述之后点名退化组、指标和对照方。完整分组留在表格。",
+      "relation": "支持",
+      "table": {
+        "caption": "ConSelect 方法与五种基准方法性能比较(数据集 1)",
+        "mention": 10,
+        "topic": "分组例外"
+      },
+      "visual_uid": "R01-V5-T3",
+      "region": [
+        0.079,
+        0.065,
+        0.926,
+        0.252
+      ],
+      "sources": [
+        {
+          "uid": "R01-075",
+          "section": "实验",
+          "pages": [
+            10,
+            10
+          ],
+          "digest": "cdb34d7f8393f8bb4f9341657e3af4f268eff662885e558a004d4685bdf74031"
+        },
+        {
+          "uid": "R01-076",
+          "section": "实验",
+          "pages": [
+            10,
+            11
+          ],
+          "digest": "7453bd2ba1f4c5f72230bbde3d64fa23dfcd28f30213af0843be7e93615b93a5"
+        }
+      ]
+    },
+    {
+      "id": "C27",
+      "paper": "R07",
+      "sha": "3cd775936ff7d00306d95cc6a56c6387c4b8b334034f316c627b2c30af3d3d8e",
+      "question": "消融表要怎样概括替换组件后的分组回落",
+      "claim": "比较同一基准与一项替换，分开写总体变化和受影响最大的组。",
+      "condition": "ImageNet VID 验证集，以原配置为参照，仅看替换 DIoU 的变体。",
+      "target": "表3",
+      "page": 8,
+      "part": "前两行 mAP 总列和 fast、medium、slow 分列",
+      "observed": "总体 mAP 从 73.4 降至 72.1。三个速度组中 fast 的差距最大。",
+      "limit": "更换指标和更换重打分方式属于不同对照。这里没有给出二者的联合效果。",
+      "advice": "保留更换对象、相同基准和最受影响的组。其他分列由表格承载。",
+      "relation": "支持",
+      "table": {
+        "caption": "消融实验结果",
+        "mention": 7,
+        "topic": "变体消融"
+      },
+      "visual_uid": "R07-V5-T3",
+      "region": [
+        0.071,
+        0.066,
+        0.493,
+        0.193
+      ],
+      "sources": [
+        {
+          "uid": "R07-054",
+          "section": "实验",
+          "pages": [
+            7,
+            7
+          ],
+          "digest": "926be15a4fc342720c0e51d4027b210648dc8f9ff7ea291e96cb0b246945c1e0"
+        },
+        {
+          "uid": "R07-055",
+          "section": "实验",
+          "pages": [
+            7,
+            7
+          ],
+          "digest": "69edeb7dbc7e65af51ab63557b39a306dbc863827120a8c40db8baed54927df7"
+        },
+        {
+          "uid": "R07-056",
+          "section": "实验",
+          "pages": [
+            8,
+            8
+          ],
+          "digest": "88732027c4891ef679b814858f247912eafe725c732715ea2c25b1edb4e17ca4"
+        }
+      ]
+    }
+  ],
+  "marks": [
+    {
+      "paper": "R17",
+      "sha": "cadf6b73513fd79ac7535b76e612d2cf6e21f233309e0dd87aa552e44f62ff20",
+      "number": 3,
+      "pages": [
+        5
+      ],
+      "observed": "纵向流程图，起点、判断分支、输出与结束由箭头连接，上下顺序。"
+    },
+    {
+      "paper": "R17",
+      "sha": "cadf6b73513fd79ac7535b76e612d2cf6e21f233309e0dd87aa552e44f62ff20",
+      "number": 4,
+      "pages": [
+        5
+      ],
+      "observed": "横向流程图，四个步骤从数据分段依次到平均功率谱。"
+    },
+    {
+      "paper": "R07",
+      "sha": "3cd775936ff7d00306d95cc6a56c6387c4b8b334034f316c627b2c30af3d3d8e",
+      "number": 4,
+      "pages": [
+        7
+      ],
+      "observed": "散点，横纵轴为帧率和准确度，一个点代表一个方案。"
+    },
+    {
+      "paper": "R07",
+      "sha": "3cd775936ff7d00306d95cc6a56c6387c4b8b334034f316c627b2c30af3d3d8e",
+      "number": 5,
+      "pages": [
+        8
+      ],
+      "observed": "左右两幅混淆矩阵，真值和预测类别按深浅区分，底行表示背景。"
+    },
+    {
+      "paper": "R29",
+      "sha": "68859fc960bd479b0ad35fdc37e79274762ff8a0ffbc595aae762ab1a2f79553",
+      "number": 8,
+      "pages": [
+        13
+      ],
+      "observed": "散点，横轴按样本排列，纵轴为时间开销。"
+    },
+    {
+      "paper": "R29",
+      "sha": "68859fc960bd479b0ad35fdc37e79274762ff8a0ffbc595aae762ab1a2f79553",
+      "number": 10,
+      "pages": [
+        14
+      ],
+      "observed": "散点，横轴为样本序号，纵轴为时间开销。"
+    },
+    {
+      "paper": "R33",
+      "sha": "39ebd47b3dee0b7a6045057f73a86254b96275c57b20b2887da356f003f2b463",
+      "number": 9,
+      "pages": [
+        16
+      ],
+      "observed": "四幅分图，按参数值分组显示三组点与纵向误差线。"
+    },
+    {
+      "paper": "R38",
+      "sha": "7f4a80c2385de4a26dbd894f7e23c4a8856b205c24069cdefc2139e75b9db38d",
+      "number": 4,
+      "pages": [
+        13
+      ],
+      "observed": "三组分图，两类标记显示点云分布，坐标无指标标签。"
+    },
+    {
+      "paper": "R38",
+      "sha": "7f4a80c2385de4a26dbd894f7e23c4a8856b205c24069cdefc2139e75b9db38d",
+      "number": 5,
+      "pages": [
+        13
+      ],
+      "observed": "三组分图，两类标记显示点云分布，坐标无指标标签。"
+    },
+    {
+      "paper": "R39",
+      "sha": "fe95e876d2b2e2ad4d1a1313ebdb7ad19f9be5723cb23b43cab50a6a546a4d43",
+      "number": 4,
+      "pages": [
+        9
+      ],
+      "observed": "上下两幅 t-SNE 降维散点，横纵轴是两个投影分量。"
+    },
+    {
+      "paper": "R01",
+      "sha": "b25d55bc59ed73bfb7de8e21b8b1ca7c0b58ffbaaa451ed411bebfc7439c44dd",
+      "number": 6,
+      "pages": [
+        15
+      ],
+      "observed": "分组柱状图，横轴分指标，三根并排柱分别表示三种配置。"
+    },
+    {
+      "paper": "Pf43060ff63f54783",
+      "sha": "f43060ff63f5478383bf86d81d313e7ba2926cb4f1e6dfa4bd4e6696ceb13932",
+      "number": 3,
+      "pages": [
+        12
+      ],
+      "observed": "t-SNE 降维散点，上下行对齐投影分布，按三列比较。"
+    },
+    {
+      "paper": "P1a6a9fb982cb3e86",
+      "sha": "1a6a9fb982cb3e86823c92e4913b0f0dd28dd566bbc14d38cd1066f880a695dd",
+      "number": 4,
+      "pages": [
+        9
+      ],
+      "observed": "按数据子集分组的柱状图，横轴分数据集，每种方法一根并列柱，黑白纹理和柱顶数字。"
+    },
+    {
+      "paper": "P1a6a9fb982cb3e86",
+      "sha": "1a6a9fb982cb3e86823c92e4913b0f0dd28dd566bbc14d38cd1066f880a695dd",
+      "number": 1,
+      "pages": [
+        4
+      ],
+      "observed": "网络架构示意，双通路编码器与解码器，注意力反馈回线和矩阵图标。"
+    },
+    {
+      "paper": "P05f694df06bb579e",
+      "sha": "05f694df06bb579ed5acccdbc2e9ef2e81315728658075e9f332127ec2870ddd",
+      "number": 12,
+      "pages": [
+        10
+      ],
+      "observed": "四组箱线图，位置 2 的下须外另有离群点。红圈连线表示均值，图上没有清晰可辨的中位线。"
+    },
+    {
+      "paper": "P161db317fbe2dbac",
+      "sha": "161db317fbe2dbac3f2883e66e1423a8e7b5097f82f769c20ca548062f984b3d",
+      "number": 1,
+      "pages": [
+        6
+      ],
+      "observed": "系统架构，三个角色以图标和双向箭头相连，中间有分区边框。"
+    },
+    {
+      "paper": "P161db317fbe2dbac",
+      "sha": "161db317fbe2dbac3f2883e66e1423a8e7b5097f82f769c20ca548062f984b3d",
+      "number": 2,
+      "pages": [
+        9
+      ],
+      "observed": "角色分列的编号流程，分区内按阶段组织。"
+    },
+    {
+      "paper": "Pb1f9d0325e12dac6",
+      "sha": "b1f9d0325e12dac6f6797549cc8fc03f596903e6dbe6baa57716e8d84187f866",
+      "number": 3,
+      "pages": [
+        5
+      ],
+      "observed": "交互时序图，四条竖直生命线，横向消息箭头自上而下排列。"
+    },
+    {
+      "paper": "P6036e8d045e9b9f3",
+      "sha": "6036e8d045e9b9f36265c6b09e9dc5dce4fd360aa6d1385425a6639c52f8f750",
+      "number": 4,
+      "pages": [
+        9
+      ],
+      "observed": "横轴为时间，纵轴为准确率，三个分图分别比较多条折线。"
+    },
+    {
+      "paper": "Pce881e6b1980a3ce",
+      "sha": "ce881e6b1980a3cefa3cb6454b5230343fb217e3076bdc452041a093229e9dfa",
+      "number": 6,
+      "pages": [
+        11
+      ],
+      "observed": "2×2 子图，(a)(b)(c)(d) 对应四项指标，共用图题。"
+    },
+    {
+      "paper": "Pf43060ff63f54783",
+      "sha": "f43060ff63f5478383bf86d81d313e7ba2926cb4f1e6dfa4bd4e6696ceb13932",
+      "number": 1,
+      "pages": [
+        4
+      ],
+      "observed": "波形、特征矩阵、节点图标与短标签。损失端的梯度下降回路与 Softmax 预测分支分开。"
+    },
+    {
+      "paper": "Pf6656308bc1dd843",
+      "sha": "f6656308bc1dd84321ad45de16b3a23a0d87cb85c940f943d33978222d46eebf",
+      "number": 7,
+      "pages": [
+        10
+      ],
+      "observed": "两种条件交叉成热力图，色标和格内数字表示错误率，部分交叉格留空。"
+    },
+    {
+      "paper": "R23",
+      "sha": "dbdcd710244c5134cf17b0be46c542da38190575da0fdfab592c6eda3d42c866",
+      "number": 1,
+      "pages": [
+        4
+      ],
+      "observed": "组合图，输入和输出各有语音波形，下方两幅语谱图。"
+    },
+    {
+      "paper": "R23",
+      "sha": "dbdcd710244c5134cf17b0be46c542da38190575da0fdfab592c6eda3d42c866",
+      "number": 8,
+      "pages": [
+        13
+      ],
+      "observed": "九幅语谱图分三行三列，矩形标出局部时频差异，右侧共用色条。"
+    },
+    {
+      "paper": "P05f694df06bb579e",
+      "sha": "05f694df06bb579ed5acccdbc2e9ef2e81315728658075e9f332127ec2870ddd",
+      "number": 7,
+      "pages": [
+        7
+      ],
+      "observed": "平面示意，收发设备在两端，四处位置带编号，尺寸线按厘米注明设备间距。"
+    },
+    {
+      "paper": "P6036e8d045e9b9f3",
+      "sha": "6036e8d045e9b9f36265c6b09e9dc5dce4fd360aa6d1385425a6639c52f8f750",
+      "number": 2,
+      "pages": [
+        8
+      ],
+      "observed": "模型变体并列三行，原版两个模块并联，另两行调换串联次序。"
+    },
+    {
+      "paper": "R40",
+      "sha": "691cb0de5008430b1673ec642858a25e3607122afd03f7a405f5f13f5c5b7f40",
+      "number": 11,
+      "pages": [
+        14
+      ],
+      "observed": "组内各柱对应不同规模，单根柱中各阶段延迟采用堆叠显示。"
+    },
+    {
+      "paper": "R29",
+      "sha": "68859fc960bd479b0ad35fdc37e79274762ff8a0ffbc595aae762ab1a2f79553",
+      "number": 9,
+      "pages": [
+        14
+      ],
+      "observed": "上半为样本散点，下半是四组箱线图。中位线、上下须以及须外离群点的十字标记可见。"
+    }
+  ]
+}

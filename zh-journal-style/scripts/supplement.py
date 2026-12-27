@@ -139,17 +139,29 @@ def describe(lib, pack, key):
     }
 
 
-def validate_claims(lib, docs):
+def validate_claims(lib, docs, *, source=None):
     from readings import published
 
     notes = {r["uid"]: r for r in published(lib) if r["kind"] in ("图解", "表解")}
     checked = []
     seen = set()
-    for row in json.loads(CLAIMS.read_text("utf-8"))["claims"]:
+    for row in json.loads((source or CLAIMS).read_text("utf-8"))["claims"]:
         paper = row["paper"]
         if paper not in docs or docs[paper]["sha256"] != row["sha"]:
             continue
         v = notes.get(row["visual_uid"])
+        if source is not None and "table" in row:
+            # Supplementary table records bind directly to a reviewed PDF
+            # region and source excerpts, without adding anything to SQLite.
+            t = row["table"]
+            if (not re.fullmatch(r"表[1-9]\d{0,2}", row["target"]) or not t["caption"] or not t["topic"]
+                    or row["visual_uid"] != paper + "-V5-T" + row["target"][1:]
+                    or not 1 <= t["mention"] <= docs[paper]["pages"]
+                    or not 1 <= row["page"] <= docs[paper]["pages"]
+                    or not valid_box(row["region"]) or v is not None):
+                raise ValueError("独立表格核对记录无效 " + row["id"])
+            v = {"paper": paper, "kind": "表解", "original_sha256": row["sha"],
+                 "visual": {"number": int(row["target"][1:]), "first": row["page"]}}
         if not v:  # v2, or a deliberate removal
             continue
         if (

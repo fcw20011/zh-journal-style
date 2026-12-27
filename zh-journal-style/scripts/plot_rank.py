@@ -9,6 +9,7 @@ import re
 from collections import Counter
 
 from figures import normalized
+from plot_intent import parse, eligible, entrances, routes
 from retrieval import tokens
 
 # Group by source quality. General writing words are weak evidence of a topic.
@@ -69,92 +70,22 @@ def key(h):
 
 
 def missing_form(q, rows):
-    """Unknown explicitly named figures cannot be inferred from generic styling words."""
-    available = None
-    for prefix in re.findall(r"([\u3400-\u9fff]{2,})图", q):
-        name = prefix[-2:]
-        if name[
-            -1
-        ] in "的样张种类个幅示例小作画框绘找此这该哪些把一做用排到为插配分套原刊放查像在看" or name in {
-            "这种",
-            "一张",
-            "示意",
-            "过程",
-            "工作",
-            "统计",
-            "整体",
-            "结构",
-            "流程",
-            "热力",
-            "直方",
-            "条形",
-            "折线",
-            "趋势",
-            "波形",
-            "柱形",
-            "柱状",
-            "曲线",
-            "散点",
-            "关系",
-            "架构",
-            "框架",
-            "分布",
-            "装置",
-            "现场",
-            "实物",
-            "信号",
-            "语谱",
-            "箱线",
-            "频谱",
-            "原理",
-            "模块",
-            "实验",
-            "对照",
-            "结果",
-            "对比",
-            "效果",
-            "网络",
-            "位置",
-            "局部",
-            "矩阵",
-            "路径",
-            "比较",
-            "系统",
-            "示例",
-            "参考",
-            "实刊",
-            "论文",
-            "布局",
-            "直观",
-            "折叠",
-            "检索",
-            "分组",
-            "子图",
-            "放大",
-            "全景",
-            "配色",
-            "两个",
-            "节点",
-            "画法",
-            "组合",
-            "面板",
-        }:
-            continue
-        if available is None:
-            available = " ".join(h.get(k, "") for h in rows for k in (*VISIBLE, *CONTEXT))
-        if name not in available and not any(ch in "是要找画张的格类种能需要用" for ch in name):
-            return name + "图"
+    """Compatibility probe for workflows that inspect unverified requests."""
+    intent = parse(q)
+    if intent.requested and not eligible([dict(h) for h in rows], intent):
+        return "、".join(name for name, _ in intent.requested)
     return None
 
 
 def rank_plots(lib, rows, query, shape, terms, paper=None, number=None, mode="hybrid"):
     """Keep exact targets independent of the availability of the embedding model."""
     q = normalized(query)
-    features, expanded = terms_for(q, shape, terms)
     if not rows:
+        _, expanded = terms_for(q, shape, terms)
         return [], expanded, "未找到可用原件或图号"
     direct = [h for h in rows if normalized(h["图题"]) == q]
     if (paper and number is not None) or direct or not q:
+        _, expanded = terms_for(q, shape, terms)
         result = rows if not q or (paper and number is not None) else direct
         for h in result:
             h.update(
@@ -164,36 +95,81 @@ def rank_plots(lib, rows, query, shape, terms, paper=None, number=None, mode="hy
                 }
             )
         return result, expanded, "精确定位" if q or number else "目录"
+    intent = parse(q)
+    q = intent.focus
+    options = routes(q)
+    if not q and intent.excluded:
+        return [], [], "仅指定了排除条件，请补充需要的对象或画法"
+    features, expanded = terms_for(q, shape, terms)
+    # Compute corpus frequencies before form filtering. Two permitted plots
+    # must not make a rare, exact title look like a corpus-wide stop word.
+    vocabulary = rows
+    if intent.requested or intent.excluded:
+        rows = eligible(rows, intent)
+        if not rows:
+            names = "、".join(name for name, _ in intent.requested) or "排除后无候选"
+            return [], expanded, "没有核实到指定图形（" + names + "），不能仅凭排版相似推定匹配"
+    expanded = list(dict.fromkeys([*expanded, *(n for n, _ in options)]))
     # Page span is a catalogue fact. Shared bigrams such as 图横 / 两图横轴
     # cannot establish that one figure actually spans more than one page.
-    if "跨页" in features and re.search("跨页|跨.{0,2}页|分.{0,3}两页|排到两页|后半幅|上下页", q):
-        want_many = not re.search("不跨页|限定同页|只看同页", q)
+    if re.search("跨页|跨.{0,2}页|分.{0,3}两页|排到两页|后半幅|上下页|只看同页|限定同页|到下一页|两页接着排|续图", q):
+        want_many = not re.search("不(?:要|能|用|可)?跨页|别跨页|限定同页|只看同页", q)
         spans = [h for h in rows if (len(h["PDF页"]) > 1) == want_many]
-        if want_many:
+        if want_many or (not intent.requested and len(components(q)) <= 4):
             for h in spans:
-                h["匹配依据"] = ["同一图号覆盖多个 PDF 页"]
-                h["特征出处"] = {"跨页": ["PDF起页", "PDF图题页"]}
+                h["匹配依据"] = ["同一图号覆盖多个 PDF 页" if want_many else "同一图号位于单页"]
+                h["特征出处"] = {"跨页" if want_many else "同页": ["PDF起页", "PDF图题页"]}
                 h["适用范围"] = "按页码和子图顺序复核，不把各页计作不同图。"
-            return spans, expanded, "按已登记页码定位跨页图，其他描述仍须核对原图"
+            return spans, expanded, ("按已登记页码定位跨页图，其他描述仍须核对原图" if want_many else "仅同页图")
         rows = spans
-    missing = missing_form(q, rows)
-    if missing:
-        return [], expanded, "没有核实到指定图形（" + missing + "），无法仅凭相同排版细节推定匹配"
+    if not rows:
+        return [], expanded, "没有满足指定页数的图"
+    # Do not treat a method point or an embedding axis as a measured sample.
+    if (re.search("每个.{0,4}点.{0,8}样本|每个样本.{0,6}点|逐样本", q)
+            and re.search("两项指标|两个指标|实测指标|实测量|两个测量", q)):
+        rows = [h for h in rows if re.search("逐样本实测|样本的两项指标", h.get("图面复核", ""))]
+        if not rows:
+            return [], expanded, "没有核实到逐样本的两项实测指标散点图。方案比较或降维坐标不能替代。"
+    if (re.search("相关性|相关系数|相关矩阵", q) and "矩阵着色" in dict(options)):
+        rows = [h for h in rows if re.search("相关性矩阵|相关系数|相关矩阵", h["图题"] + h.get("图面复核", ""))]
+        if not rows:
+            return [], expanded, "尚无已核的相关性矩阵。若只借鉴格子着色，可单查热力图。"
+    if "训练与推理" in dict(options) and re.search("路|支|图|流程|架构|回线|模块", q):
+        rows = [h for h in rows if h["主图形"] in ("框架与流程", "结构与关系示意")
+                and "训练与推理" in entrances(h, options)]
+        if not rows:
+            return [], expanded, "没有可核对训练和推理路径的结构图。"
+    if re.search("每(?:个|一)?点.{0,8}(?:算法|方案|方法)|每(?:种|个)算法.{0,6}点", q):
+        rows = [h for h in rows if h["主图形"] == "散点与点图"
+                and re.search("点.{0,8}(?:方案|算法|方法)", h.get("图面复核", "") + h.get("观察", ""))]
+        if not rows:
+            return [], expanded, "没有核到每个点对应一种方法的图。"
+    if (re.search("中位|中间值|箱体中间", q) and re.search("离群|异常点|偏的点|尾部异常", q)
+            and "箱体分布" in dict(options)):
+        rows = [h for h in rows if re.search("中位线.{0,18}离群|离群.{0,18}可见中位线", h.get("图面复核", ""))]
+        if not rows:
+            return [], expanded, "没有同时核实到可见中位线和须外标记的图。均值连线不能替代中位数。"
+    if "分阶段耗时" in dict(options) and re.search("并排|并列|独立柱", q):
+        rows = [h for h in rows if re.search("阶段.{0,9}并[列排]|并[列排].{0,9}阶段",
+                                            h.get("图面复核", "") + h.get("观察", ""))]
+        if not rows:
+            return [], expanded, "未核实到按阶段独立并排的计时柱。堆叠柱和按方案分组的图不能替代。"
     query_words = components(q)
     fields = {}
     df = Counter()
-    for h in rows:
+    for h in vocabulary:
         words = [
             components(" ".join(h.get(k, "") for k in group)) & query_words
             for group in (("图题",), VISIBLE[1:], CONTEXT, ("论文", "第一作者"))
         ]
         fields[key(h)] = words
         df.update(set.union(*words))
-    weight = {w: math.log(1 + (len(rows) + 1) / (count + 0.5)) for w, count in df.items()}
+    weight = {w: math.log(1 + (len(vocabulary) + 1) / (count + 0.5)) for w, count in df.items()}
     # A matching global title cannot substitute for a particular plot.
     scored = []
     for h in rows:
         title, other, context, article = fields[key(h)]
+        hints = entrances(h, options)
         strong = title | other
         hits = {t: [k for k in (*VISIBLE, *CONTEXT) if t in h.get(k, "")] for t in features}
         hits = {k: v for k, v in hits.items() if v}
@@ -237,6 +213,8 @@ def rank_plots(lib, rows, query, shape, terms, paper=None, number=None, mode="hy
         if not (
             icon
             or warning
+            or h.get("图种依据")
+            or (hints and (typ or any(k != "灰度区分" for k in hints)))
             or precise
             or named
             or (len(title) >= 2 and sum(weight[t] for t in title) > 6)
@@ -261,12 +239,32 @@ def rank_plots(lib, rows, query, shape, terms, paper=None, number=None, mode="hy
             + 1.1 * len(hits.keys() - shown)
             + float(bool(h.get("观察"))) * 0.55
         )
+        if hints:
+            h["检索入口"] = hints
+            # A paraphrase can admit a missing example, but is not an
+            # independent vote when the same source term already matched.
+            if not (shown or title):
+                value += 2.5
+            # Prefer cues from actual marks and axis descriptions over generic
+            # wording in a document title or a writing suggestion.
+            for cue in ("时间曲线", "步骤流程", "分组柱", "矩阵着色", "箱体分布", "系统架构",
+                        "并列子图", "样本散点", "训练与推理", "模型变体", "平面布置"):
+                if cue in hints:
+                    value += 7 + 2 * ("观察" in hints[cue])
+            if "分组柱" in hints and re.search("数据|子集", q) and re.search("数据|子集", h.get("观察", "")):
+                value += 5
+            if "样本散点" in hints and "样本" in q and "一种方案" in h.get("观察", ""):
+                value *= .6
+            if "并列子图" in hints and re.search(r"[（(]a[）)]", h.get("观察", "")):
+                value += 6
         if named:
             value += 5.5
         if "跨栏" in features:
             value += 4 if h["版位"] == "跨栏" else -4
         if "单栏" in q:
             value += 3 if h["版位"] != "跨栏" else -3
+        if any(side in q for side in ("右栏", "左栏")):
+            value += 4 if h["版位"] in q else -2
         if shape and not typ:
             value *= 0.78
         # An observed mark or a matching reading question outweighs a suggestion.
@@ -283,6 +281,7 @@ def rank_plots(lib, rows, query, shape, terms, paper=None, number=None, mode="hy
             hits[w] = [k for k in (*VISIBLE, *CONTEXT) if w in h.get(k, "").casefold()]
         h["特征出处"] = {w: v for w, v in hits.items() if v}
         h["匹配依据"] = ([shape] if typ else []) + list(h["特征出处"])
+        h["匹配依据"].extend(v for v in ("检索入口", "图种依据") if h.get(v))
         if warning:
             h["匹配依据"].append("图文冲突")
         scored.append((value, h))
@@ -294,11 +293,11 @@ def rank_plots(lib, rows, query, shape, terms, paper=None, number=None, mode="hy
     if any(h.get("对读编号") for _, h in ranked):
         params = dict(kind="图解", paper=rows[0]["编号"] if paper else None, top=10, rank_by="relevance")
         try:
-            notes = lib.search(query, mode=mode, **params)
+            notes = lib.search(q if intent.excluded else query, mode=mode, **params)
         except (OSError, RuntimeError, ImportError, ValueError) as exc:
             if mode == "bm25":
                 raise
-            notes = lib.search(query, mode="bm25", **params)
+            notes = lib.search(q if intent.excluded else query, mode="bm25", **params)
             status = "向量不可用，已改用关键词检索（" + type(exc).__name__ + "）"
             mode = "bm25"
         channels = {r["uid"]: i for i, r in enumerate(notes, 1)}
@@ -313,6 +312,29 @@ def rank_plots(lib, rows, query, shape, terms, paper=None, number=None, mode="hy
         rrf = (1 / (6 + i) if i <= 10 else 0) + (1 / (6 + j) if j else 0)
         # Keep specific terms competitive for the 344 catalogue-only figures.
         score = rrf + 0.235 * value / max(peak, 0.01)
+        # An explicit method name or several uncommon title terms have
+        # priority over a generic semantic neighbour with a curated note.
+        title = fields[key(h)][0]
+        exact_name = any(t.isascii() and len(t) >= 3 and not t.isdigit() for t in title)
+        if ("时间曲线" in h.get("检索入口", {}) and "横轴" in h.get("图面复核", "")):
+            score += .20
+        if {"模型变体", "训练与推理", "平面布置"} & h.get("检索入口", {}).keys():
+            score += .15
+        if ("线型" in features and re.search("线型|虚线|实线|点划线", q)
+                and re.search("虚线|实线|点划线", h.get("观察", "") + h.get("图面复核", ""))):
+            score += .19
+        if "误差棒" in h.get("检索入口", {}):
+            h["证据边界"] = "已核图面有误差线。先查图注与统计口径，不能据线形认定标准差、置信区间或重复次数。"
+        if "纵向流程" in h.get("检索入口", {}):
+            score += .18
+        if ("分组柱" in h.get("检索入口", {}) and "数据" in q
+                and "横轴分数据集" in h.get("图面复核", "")):
+            score += .19
+        if ("系统架构" in h.get("检索入口", {}) and "系统架构" in h.get("图面复核", "")):
+            score += .14
+        if exact_name or sum(df[t] <= 4 for t in title) >= 3:
+            score += 0.12
+            h["匹配依据"].append("图题中的具体对象")
         if "图标" in features and "观察" in h["特征出处"].get("图标", []):
             score += 0.15
         h["分路名次"] = {"目录与观察": i if i <= 10 else None, "图解": j}

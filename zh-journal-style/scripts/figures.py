@@ -102,6 +102,8 @@ def figures(lib, query="", *, paper=None, number=None, cases=False, top=3, offse
     if previews and selected:
         from supplement import attach_plates
         attach_plates(lib,selected)
+        from reading_graph import annotate
+        annotate(lib, selected, "图")
     return {"当前库版本": lib.version, "绘图标注版本": 2, "在库图解":len(notes),"已叠加在库图解":sum(r["visual"]["added"] for r in notes.values()),
             "范围": f"{JOURNAL} · {RESEARCH} · 当前在库且原件一致的已标注图",
             "同名图题数":len(exact), "匹配篇数": len({item["编号"] for item in matches}), "匹配图数": len(matches),

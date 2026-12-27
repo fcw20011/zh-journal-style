@@ -62,6 +62,7 @@ $entry = Join-Path $HOME '.agents/skills/zh-journal-style/scripts/journal.py'
 & $python -B -X utf8 $entry --root $root show R17-004
 & $python -B -X utf8 $entry --root $root examples '结论怎么写才不照抄摘要？'
 & $python -B -X utf8 $entry --root $root chain R23
+& $python -B -X utf8 $entry --root $root trace R23 --target 图7
 & $python -B -X utf8 $entry --root $root chain Pf6656308bc1dd843 --target 表12
 & $python -B -X utf8 $entry --root $root tables '语音消融出现回落，三线表保留什么？'
 & $python -B -X utf8 $entry --root $root figures '架构图文字太多，怎么用图标减字' --intent
@@ -71,6 +72,7 @@ $entry = Join-Path $HOME '.agents/skills/zh-journal-style/scripts/journal.py'
 
 - 先判断用户要写哪一节。问题同时提及摘要与结论时，优先核对同一篇的两节原文。多项任务分开查，尤其要把实验结果取舍与结论措辞分开。核对“适用章节”，需要时显式加 `--section`。对读规则与例子见[本地检索](references/retrieval.md)。
 - 已知论文与图号时用 `figures --paper 编号 --number 图号`。描述画法用 `figures 问题 --intent`，核对特征出处、图例与同篇对照图。优先看已核预览，跨页图逐片读，预览缺失时回原页。用 `tables` 区分表页和解释段落页。详见[按图查例](references/figures.md#按图查例)。
+- 要核对一张图表由哪段引出、实验结论的适用条件或某句的上下文时，用[同篇回读](references/links.md)的 `trace`。区分题注、正文提及、登记的解读和已经核过的比较。只有题注、图号或相邻段落时，不推断结果。默认排除综述。指定了不要的图形就排除，库里缺少指定图形时说明未找到。
 - 对实验或结论，先看 `examples` 的“主张回查”，再用 `chain 论文编号 --target 表号` 查同篇比较。只借鉴证据相符的写法，明确正文须留的比较、紧跟的例外、留在图表里的读数。图文冲突不作结果依据。未定位时回到原页，不推定作者未做该实验。详见[第 4 版增强功能](references/enhancement.md)。
 - `search` 默认以关键词和向量混合检索通用笔记。查章节、实验、图表和原文优先用 `examples`。先读前三条的具体内容，按写作问题与证据类型选例。即使论文主题相近，只有摘要结构相似也不能直接拿来说明正文细节。问题抽象或命中不贴切时，用同一问题分别加 `--mode vector`、`--mode bm25` 对照。若没有直接例证，如实说明。
 - 增量版默认检索《信息安全学报》研究型论文。指定其他期刊或体裁时，先用 `list` 核实名称，再在 `search` 中加 `--journal 期刊名 --paper-type 研究型`（或 `综述`、`其他`）。仅在需要跨期刊比较时使用 `全部`，分开说明来源。通过 `show` 的 `pdf` 字段定位归档原件。
@@ -82,7 +84,7 @@ $entry = Join-Path $HOME '.agents/skills/zh-journal-style/scripts/journal.py'
 
 用户要求导入或更新论文库时，从 `待导入/期刊名/研究型/` 等目录读取 PDF。先运行 `sync --dry-run` 检查计划。用户只要求预览时在此停止，已要求导入时继续执行 `sync`。报告新增、替换、跳过、隔离、待复核和检索回归情况。不要把待复核文件计为成功。验证和排除材料分别放入 `待导入/验证集/` 与 `待导入/排除/`，不得用作写作例证。
 
-导入、撤回或回滚后复查 `enhance`。若批次失效，按[增强批次说明](references/enhancement.md#更新与回退)核验后另行切换。先看 `learn --pending` 中的待核候选，再用 `learn --paper 编号` 复核章节和图表。核对结构笔记覆盖和图表选例用 `coverage`。用户要求升级已有索引时，先用 `enrich --dry-run` 核对来源，再用 `enrich` 发布随技能提供的[实刊对读](references/retrieval.md#升级和检查)。新增写法须回查原件，未经确认不写入作者偏好。运行 `evaluate` 分开报告排序、案例定位和改稿测试。首次建库使用 `init`，保留已有基准库。新版本可用 `history` 查看，`audit` 复查原件、向量和检索效果。按用户指定的版本号执行 `rollback`。日常查询或写作不触发导入、回滚或重建。若写作库根目录有 `扩建指南.md`，涉及增量维护时按需查阅。
+导入、撤回或回滚后依次复查 `enhance` 和 `links`。增强批次变更后，按[关联索引更新步骤](references/links.md#更新与停用)重新核验并显式启用相容批次。若批次失效，按[增强批次说明](references/enhancement.md#更新与回退)核验后另行切换。先看 `learn --pending` 中的待核候选，再用 `learn --paper 编号` 复核章节和图表。核对结构笔记覆盖和图表选例用 `coverage`。用户要求升级已有索引时，先用 `enrich --dry-run` 核对来源，再用 `enrich` 发布随技能提供的[实刊对读](references/retrieval.md#升级和检查)。新增写法须回查原件，未经确认不写入作者偏好。运行 `evaluate` 分开报告排序、案例定位和改稿测试。首次建库使用 `init`，保留已有基准库。新版本可用 `history` 查看，`audit` 复查原件、向量和检索效果。按用户指定的版本号执行 `rollback`。日常查询或写作不触发导入、回滚或重建。若写作库根目录有 `扩建指南.md`，涉及增量维护时按需查阅。
 
 ## 核对与交付
 

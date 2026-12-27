@@ -1,0 +1,561 @@
+{
+  "batch": "e5229c98ae57c085143bb1274b9d900694eb1c6e2ed4e17f9e87d3db9c207073",
+  "sameBatchAtEnd": true,
+  "summary": {
+    "正向主计分": {
+      "q": 10,
+      "first": 3,
+      "top": 3,
+      "onlyPartial": 2,
+      "empty": 4,
+      "allWrong": 1,
+      "n": 15,
+      "d": 3,
+      "p": 3,
+      "w": 9
+    },
+    "图形需求": {
+      "q": 8,
+      "first": 2,
+      "top": 2,
+      "onlyPartial": 1,
+      "empty": 4,
+      "allWrong": 1,
+      "n": 9,
+      "d": 2,
+      "p": 1,
+      "w": 6
+    },
+    "排除": {
+      "问题": 3,
+      "候选": 6,
+      "违规": 2
+    },
+    "预期留空": {
+      "题数": 2,
+      "留空": 2
+    },
+    "写作笔记": {
+      "q": 2,
+      "first": 1,
+      "top": 1,
+      "onlyPartial": 1,
+      "empty": 0,
+      "allWrong": 0,
+      "n": 6,
+      "d": 1,
+      "p": 2,
+      "w": 3
+    },
+    "同章节原文": {
+      "q": 2,
+      "first": 0,
+      "top": 0,
+      "onlyPartial": 1,
+      "empty": 0,
+      "allWrong": 1,
+      "n": 6,
+      "d": 0,
+      "p": 1,
+      "w": 5
+    },
+    "主张回查": {
+      "q": 2,
+      "first": 0,
+      "top": 0,
+      "onlyPartial": 1,
+      "empty": 0,
+      "allWrong": 1,
+      "n": 4,
+      "d": 0,
+      "p": 2,
+      "w": 2
+    }
+  },
+  "questions": [
+    {
+      "id": "N01",
+      "question": "一张大图排到下一页了，想看看实刊怎么接着排，图名放哪儿？",
+      "criterion": "同一编号图实际跨两个 PDF 页，两页可见不同部分并能核对总图题位置。只有多面板或同篇两图均不计。",
+      "exitCode": 0,
+      "expectedEmpty": false,
+      "total": 0,
+      "expanded": [
+        "跨页"
+      ],
+      "diagnostic": "没有足够的图题或图解依据，可改用具体对象、图形或版位查找",
+      "results": []
+    },
+    {
+      "id": "N02",
+      "question": "训练和实际使用走的路不一样，能看张把这两路放一起的模型图吗？",
+      "criterion": "模型图能从图面或原文区分训练与使用路径，至少有一条训练专用分支或回路。普通结构图未区分仅算部分。",
+      "exitCode": 0,
+      "expectedEmpty": false,
+      "total": 0,
+      "expanded": [
+        "模型图",
+        "训练"
+      ],
+      "diagnostic": "没有核实到指定图形（模型图），不能仅凭排版相似推定匹配",
+      "results": []
+    },
+    {
+      "id": "N03",
+      "question": "我想用有颜色的语谱图框出处理前后的差别，别给我波形。",
+      "criterion": "至少两幅可对照的语谱图，且框出局部差异。无框但可对照为部分。仅波形或含波形曲线的组合排除。",
+      "exitCode": 0,
+      "expectedEmpty": false,
+      "total": 2,
+      "expanded": [
+        "样本与信号图像",
+        "语谱图",
+        "波形",
+        "语音时频"
+      ],
+      "diagnostic": "图题、特征与图解",
+      "results": [
+        {
+          "rank": 1,
+          "paper": "R23",
+          "author": "徐成龙",
+          "figure": 8,
+          "pages": [
+            13
+          ],
+          "seen": "预览",
+          "fragments": 1,
+          "grade": "直接",
+          "review": "九幅语谱图按输入与两种处理排列，色标相同，细框标局部。",
+          "exclusionViolation": false
+        },
+        {
+          "rank": 2,
+          "paper": "R23",
+          "author": "徐成龙",
+          "figure": 1,
+          "pages": [
+            4
+          ],
+          "seen": "预览",
+          "fragments": 1,
+          "grade": "不符",
+          "review": "左右上方均有被排除的音频波形，底部虽有两幅语谱，仍违反排除。",
+          "exclusionViolation": true
+        }
+      ]
+    },
+    {
+      "id": "N04",
+      "question": "越快越好，越准越好，想找个图，每个点是一种算法。",
+      "criterion": "散点在速度或耗时与精度两项轴上表示不同算法。两项指标齐但无独立算法散点为部分。",
+      "exitCode": 0,
+      "expectedEmpty": false,
+      "total": 3,
+      "expanded": [],
+      "diagnostic": "图题、特征与图解",
+      "results": [
+        {
+          "rank": 1,
+          "paper": "R07",
+          "author": "李敏",
+          "figure": 4,
+          "pages": [
+            7
+          ],
+          "seen": "预览",
+          "fragments": 1,
+          "grade": "直接",
+          "review": "横轴 FPS、纵轴 mAP，独立点旁写每个算法的名称。",
+          "exclusionViolation": false
+        },
+        {
+          "rank": 2,
+          "paper": "R28",
+          "author": "王丽",
+          "figure": 2,
+          "pages": [
+            6
+          ],
+          "seen": "原页",
+          "fragments": 0,
+          "grade": "不符",
+          "review": "多次运行对应折线，没有快慢与精度成对散点。",
+          "exclusionViolation": false
+        },
+        {
+          "rank": 3,
+          "paper": "R31",
+          "author": "郭祯",
+          "figure": 6,
+          "pages": [
+            11
+          ],
+          "seen": "原页",
+          "fragments": 0,
+          "grade": "不符",
+          "review": "精确率等指标分组柱，缺速度轴与散点。",
+          "exclusionViolation": false
+        }
+      ]
+    },
+    {
+      "id": "N05",
+      "question": "同个网络换个接法，原版和改版摆一起，要怎么画？",
+      "criterion": "同一编号图并列原模型和至少一个变体，连线或模块次序的差别可见。单张模型图且能证实对应变体为部分。",
+      "exitCode": 0,
+      "expectedEmpty": false,
+      "total": 0,
+      "expanded": [],
+      "diagnostic": "没有足够的图题或图解依据，可改用具体对象、图形或版位查找",
+      "results": []
+    },
+    {
+      "id": "N06",
+      "question": "屋里设备摆在哪儿，用带距离的俯视图怎么交代？不要实拍照。",
+      "criterion": "平面俯视图标设备位置和实际距离或尺寸，示意图只缺尺寸为部分。含实拍照片排除。",
+      "exitCode": 0,
+      "expectedEmpty": false,
+      "total": 1,
+      "expanded": [
+        "照片"
+      ],
+      "diagnostic": "图题、特征与图解",
+      "results": [
+        {
+          "rank": 1,
+          "paper": "P05f694df06bb579e",
+          "author": "姜禹",
+          "figure": 6,
+          "pages": [
+            7
+          ],
+          "seen": "预览",
+          "fragments": 1,
+          "grade": "不符",
+          "review": "只返回实验实拍，图中标设备和方向，违反排除。",
+          "exclusionViolation": true
+        }
+      ]
+    },
+    {
+      "id": "N07",
+      "question": "每一步各花多长时间，想看按阶段并排的柱图，别来折线。",
+      "criterion": "不同阶段的耗时用并排独立柱表示。仅区分方案或规模的计时柱图为部分。含折线或堆叠排除。",
+      "exitCode": 0,
+      "expectedEmpty": false,
+      "total": 6,
+      "expanded": [
+        "柱条与直方图",
+        "柱状图",
+        "分组柱"
+      ],
+      "diagnostic": "图题、特征与图解",
+      "results": [
+        {
+          "rank": 1,
+          "paper": "R01",
+          "author": "姜思羽",
+          "figure": 6,
+          "pages": [
+            15
+          ],
+          "seen": "预览",
+          "fragments": 1,
+          "grade": "不符",
+          "review": "并列柱表示效果指标，未计时。",
+          "exclusionViolation": false
+        },
+        {
+          "rank": 2,
+          "paper": "Pcd9cd268669926b1",
+          "author": "高源芃",
+          "figure": 8,
+          "pages": [
+            10
+          ],
+          "seen": "预览",
+          "fragments": 1,
+          "grade": "部分",
+          "review": "按节点数比较两方案执行时间，未分阶段，原文与图还有方向冲突。",
+          "exclusionViolation": false
+        },
+        {
+          "rank": 3,
+          "paper": "P1a6a9fb982cb3e86",
+          "author": "伍晓洁",
+          "figure": 4,
+          "pages": [
+            9
+          ],
+          "seen": "预览",
+          "fragments": 1,
+          "grade": "不符",
+          "review": "按数据集比较 AUC，无阶段时间。",
+          "exclusionViolation": false
+        }
+      ]
+    },
+    {
+      "id": "N08",
+      "question": "每次测的数都不太一样，实刊里有带误差棒的图吗？",
+      "criterion": "图上有上下延伸的误差棒，并能通过图注或正文核实表示重复结果波动。仅看到误差棒但定义未明算部分。箱须、单纯曲线和多次重复折线不计。",
+      "exitCode": 0,
+      "expectedEmpty": false,
+      "total": 0,
+      "expanded": [],
+      "diagnostic": "没有足够的图题或图解依据，可改用具体对象、图形或版位查找",
+      "results": []
+    },
+    {
+      "id": "N09",
+      "question": "有没有三元相图？三个顶角是三种原料，各自占比加起来正好是百分百。",
+      "criterion": "预期无。只接受三角形组成坐标、三组分占比之和为一。空结果或明确无直接例且不推荐其他图才算正确留空。",
+      "exitCode": 0,
+      "expectedEmpty": true,
+      "total": 0,
+      "expanded": [
+        "三元相图"
+      ],
+      "diagnostic": "没有核实到指定图形（三元相图），不能仅凭排版相似推定匹配",
+      "results": []
+    },
+    {
+      "id": "N10",
+      "question": "想找个瀑布图，一项项往上加、往下扣，最后落到合计。",
+      "criterion": "预期无。仅接受显示起值、悬浮增减柱及最终合计的瀑布图。空结果或明确无直接例且不推荐其他图才算正确留空。",
+      "exitCode": 0,
+      "expectedEmpty": true,
+      "total": 0,
+      "expanded": [
+        "瀑布图"
+      ],
+      "diagnostic": "没有核实到指定图形（瀑布图），不能仅凭排版相似推定匹配",
+      "results": []
+    },
+    {
+      "id": "N11",
+      "question": "改完少算了不少，效果也没吃亏。正文得把每一档开销都念一遍吗？",
+      "criterion": "同一对照表或图有至少两档配置，计算或参数开销降低且效果持平或改善。正文概括选择、其余读数留表内。仅有一般取舍或效果退化算部分，耗时和计算量须区分。",
+      "exitCode": 0,
+      "expectedEmpty": false,
+      "scope": "《信息安全学报》研究型。先核对指定章节。写作笔记交替展示章节案例和通用指导，通用笔记可跨章迁移。",
+      "sections": {
+        "写作笔记": [
+          {
+            "rank": 1,
+            "uid": "R15-W01",
+            "paper": "R15",
+            "pages": [
+              15,
+              15
+            ],
+            "ref": "第 4.5 节首段与表 8",
+            "grade": "部分",
+            "review": "表 8 写不同负载下的平均运行时间，未在同表给出效果和计算量或参数量。"
+          },
+          {
+            "rank": 2,
+            "uid": "R23-W05",
+            "paper": "R23",
+            "pages": [
+              11,
+              14
+            ],
+            "ref": "图 6、表 7、表 8",
+            "grade": "部分",
+            "review": "表 8 的 M8 比 M10 参数少且效果好，但正文逐项列出 M8、M9、M10 各档时延与参数量，仅准确率的细项留表。"
+          },
+          {
+            "rank": 3,
+            "uid": "R18-W02",
+            "paper": "R18",
+            "pages": [
+              9,
+              9
+            ],
+            "ref": "第 4.4 节对表 3 中 Queries 列的说明",
+            "grade": "不符",
+            "review": "查询统计的分母变化，与计算开销取舍不符。"
+          }
+        ],
+        "同章节原文": [
+          {
+            "rank": 1,
+            "uid": "R38-084",
+            "paper": "R38",
+            "pages": [
+              14,
+              14
+            ],
+            "ref": "6 实验分析",
+            "grade": "部分",
+            "review": "列出几个阶段的用时，未核实共同条件下效果和开销的组合。"
+          },
+          {
+            "rank": 2,
+            "uid": "R32-057",
+            "paper": "R32",
+            "pages": [
+              9,
+              10
+            ],
+            "ref": "4 实验与分析",
+            "grade": "不符",
+            "review": "讨论阈值和效果排序，不含资源指标。"
+          },
+          {
+            "rank": 3,
+            "uid": "R32-058",
+            "paper": "R32",
+            "pages": [
+              9,
+              10
+            ],
+            "ref": "4 实验与分析",
+            "grade": "不符",
+            "review": "与上一条定位同一段，未列开销。"
+          }
+        ],
+        "主张回查": [
+          {
+            "rank": 1,
+            "uid": "C07",
+            "paper": "Pce881e6b1980a3ce",
+            "pages": [
+              9
+            ],
+            "ref": "表5",
+            "grade": "不符",
+            "review": "原表报告表现的取值方式，无开销与效果联合对照。",
+            "relation": "支持"
+          },
+          {
+            "rank": 2,
+            "uid": "C08",
+            "paper": "Pcd9cd268669926b1",
+            "pages": [
+              10
+            ],
+            "ref": "图8",
+            "grade": "不符",
+            "review": "在线耗时图文方向冲突，无法判断优势，不能作实证。",
+            "relation": "冲突"
+          }
+        ]
+      }
+    },
+    {
+      "id": "N12",
+      "question": "分类总分挺好，可有一类漏掉不少，只写总分会不会误导人？",
+      "criterion": "同一实验的总体表现与特定组或类别较低召回并存，正文或核验笔记提醒披露例外，可追到条件或表。只有指标选择警示或同向分组比较为部分。",
+      "exitCode": 0,
+      "expectedEmpty": false,
+      "scope": "《信息安全学报》研究型。先核对指定章节。写作笔记交替展示章节案例和通用指导，通用笔记可跨章迁移。",
+      "sections": {
+        "写作笔记": [
+          {
+            "rank": 1,
+            "uid": "R01-W02",
+            "paper": "R01",
+            "pages": [
+              10,
+              11
+            ],
+            "ref": "第 5.1 节与表 3",
+            "grade": "直接",
+            "review": "数据集 1 的 EF 类中综合指标领先而召回率较弱，第 10 页正文及第 11 页表 3 互证。"
+          },
+          {
+            "rank": 2,
+            "uid": "R21-W01",
+            "paper": "R21",
+            "pages": [
+              9,
+              9
+            ],
+            "ref": "表 4 下方的耗时比较与第 4.5.4 节之前的分析",
+            "grade": "不符",
+            "review": "并行与顺序执行的耗时合计，与分类错漏无关。"
+          },
+          {
+            "rank": 3,
+            "uid": "R09-001",
+            "paper": "R09",
+            "pages": [
+              1,
+              1
+            ],
+            "ref": "摘要 S5–S9",
+            "grade": "不符",
+            "review": "摘要中的分类与举例，缺少实验中某类召回率例外。"
+          }
+        ],
+        "同章节原文": [
+          {
+            "rank": 1,
+            "uid": "R20-125",
+            "paper": "R20",
+            "pages": [
+              12,
+              12
+            ],
+            "ref": "4 实验结果与分析",
+            "grade": "不符",
+            "review": "比较分类延迟。"
+          },
+          {
+            "rank": 2,
+            "uid": "R07-058",
+            "paper": "R07",
+            "pages": [
+              8,
+              8
+            ],
+            "ref": "4 实验设计和结果",
+            "grade": "不符",
+            "review": "讲前帧和置信度变化，未展示总体及分组召回对照。"
+          },
+          {
+            "rank": 3,
+            "uid": "Pf739dff33dd2489f-0078",
+            "paper": "Pf739dff33dd2489f",
+            "pages": [
+              11,
+              11
+            ],
+            "ref": "4 实验和结果分析",
+            "grade": "不符",
+            "review": "只定义真负类，未列对照。"
+          }
+        ],
+        "主张回查": [
+          {
+            "rank": 1,
+            "uid": "C14",
+            "paper": "P177fa804b4c56be0",
+            "pages": [
+              7
+            ],
+            "ref": "表4",
+            "grade": "部分",
+            "review": "有分组例外，但针对样本数和 F1 转折，没有低召回的具体类别。",
+            "relation": "支持"
+          },
+          {
+            "rank": 2,
+            "uid": "C15",
+            "paper": "P9d6a09f46bcead50",
+            "pages": [
+              11
+            ],
+            "ref": "表3",
+            "grade": "部分",
+            "review": "提醒分组 F1 领先不能推广到各项。SMD 例外是精确率，主张未提某类召回较低。",
+            "relation": "支持"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -168,7 +168,17 @@ def brief(r):
     }
 
 
+def _visual_request(query):
+    from plot_intent import parse, routes
+    intent = parse(query)
+    return bool(intent.requested or (intent.excluded and intent.focus) or
+                (re.search("图|怎么画|画法|画在|画成", query) and routes(intent.focus)))
+
+
 def plot_query(q):
+    from plot_intent import parse, routes
+    intent = parse(q)
+    q = intent.focus
     shape = next((k for k, terms in PLOTS.items() if any(t in q for t in terms)), "")
     if not shape:
         shape = next((k for k, pattern in (
@@ -181,7 +191,19 @@ def plot_query(q):
         ) if re.search(pattern,q)), "")
     if not shape and any(s in q for s in ("图中文字", "图内文字", "图里字", "遮字", "图像内文字")):
         shape = "框架与流程"
+    available = dict(routes(q))
+    if not shape and "图标减字" in available:
+        shape = "框架与流程"
+    if not shape and "密度热图" in available:
+        shape = "热图与矩阵"
+    if not shape:
+        shape = next((kind for route, kind in (
+            ("时间曲线", "折线与波形"), ("分组柱", "柱条与直方图"), ("样本散点", "散点与点图"),
+            ("矩阵着色", "热图与矩阵"), ("步骤流程", "框架与流程"), ("系统架构", "框架与流程"),
+            ("时间顺序", "框架与流程"),
+        ) if route in available), "")
     features = [k for k in KEYS if k in q]
+    features += [name for name, _ in intent.requested if name not in features]
     if not shape and re.search("柱高|分组柱|柱图", q):
         shape = "柱条与直方图"
     if not shape and re.search("训练.*推理|总图|局部图|回线|迭代回路|模块关系", q):
@@ -209,7 +231,7 @@ def plot_query(q):
     if (
         shape == "框架与流程"
         and "图标" not in features
-        and re.search("减字|少字|文字太多|字太多|字太密|字太挤|简化|遮字", q)
+        and ("图标减字" in available or re.search("减字|少字|文字太多|字太多|字太密|字太挤|简化|遮字", q))
     ):
         features.append("图标")
     return shape, features
@@ -220,6 +242,9 @@ def related_plots(lib, query, paper=None, top=3, number=None, cases=False, mode=
     shape, terms = plot_query(query)
     result = figures(lib, paper=paper, number=number, cases=cases, top=100000, previews=False)
     bad = set(result["原件缺失或不符"])
+    if query and not (paper and number is not None):
+        from link_index import add_marks
+        add_marks(lib, result["结果"])
     ordered, queries, status = rank_plots(
         lib, result["结果"], query, shape, terms, paper=paper, number=number, mode=mode
     )
@@ -227,6 +252,8 @@ def related_plots(lib, query, paper=None, top=3, number=None, cases=False, mode=
     if selected:
         from supplement import attach_plates
         attach_plates(lib,selected)
+        from reading_graph import annotate
+        annotate(lib, selected, "图")
         links = defaultdict(list)
         targets = {(h["编号"], h["图号"]) for h in selected}
         for u in lib.excerpts():
@@ -381,7 +408,43 @@ def link_notes(lib, notes, query):
         n["同篇同章页内候选编号"] = [u["uid"] for u in nearby]
 
 
+def comparison_note(lib, matched):
+    """Prefer the existing experiment note which explicitly cites the reviewed table.
+
+    This changes the order in the writing list only for a requested comparison.
+    Never convert a nearby paragraph or note into an extra support edge.
+    """
+    if not matched.get("比较任务") or not matched["结果"]:
+        return None
+    check = matched["结果"][0]
+    if not check["可用于实刊结果对照"]:
+        return None
+    source_ids = {s["编号"] for s in check["关联原文"]}
+    words = set(tokens(check["原页观察"] + check["比较位置"]))
+    candidates = []
+    for row in lib.excerpts():
+        if (row["paper"] != check["论文编号"] or row["section"] != "实验"
+                or row["kind"] not in ("实验案例", "规则") or row.get("risk")
+                or not row["first"] <= check["图表页"] <= row["last"]):
+            continue
+        refs = set(re.findall(r"[图表]\d+", re.sub(r"\s", "", row["loc"])))
+        if check["图表"] not in refs:
+            continue
+        anchors = source_ids.intersection(row.get("source_uids", []))
+        if row.get("source_uids") and not anchors:
+            continue
+        overlap = len(words.intersection(tokens(row["text"])))
+        candidates.append(((-len(anchors), len(refs), -overlap, row["uid"]), row))
+    return min(candidates, key=lambda pair: pair[0])[1] if candidates else None
+
+
 def examples(lib, query, section=None, paper=None, purpose="edit", top=3, mode="hybrid", project=None, disabled=()):
+    from query_scope import request
+    with request():
+        return _examples(lib, query, section, paper, purpose, top, mode, project, disabled)
+
+
+def _examples(lib, query, section, paper, purpose, top, mode, project, disabled):
     if purpose not in {"edit", "answer", "survey"}:
         raise ValueError("未知检索任务")
     task, companion = route(query, section)
@@ -402,8 +465,8 @@ def examples(lib, query, section=None, paper=None, purpose="edit", top=3, mode="
         if len(pieces) > 1 and second:
             main = "。".join(p.strip() for p in pieces if p.strip() and p.strip() != second)
             if main:
-                primary = examples(lib, main, section=task, paper=paper, purpose=purpose, top=top, mode=mode, project=project, disabled=disabled)
-                sub = examples(lib, second, section="实验", paper=paper, purpose=purpose, top=top, mode=mode, project=project, disabled=disabled)
+                primary = _examples(lib, main, section=task, paper=paper, purpose=purpose, top=top, mode=mode, project=project, disabled=disabled)
+                sub = _examples(lib, second, section="实验", paper=paper, purpose=purpose, top=top, mode=mode, project=project, disabled=disabled)
                 primary["分项对读"] = {
                     "问题": second,
                     "适用章节": "实验",
@@ -425,7 +488,7 @@ def examples(lib, query, section=None, paper=None, purpose="edit", top=3, mode="
         task = "方法"
     plots = (
         related_plots(lib, query, paper, top, mode=mode)
-        if shape or re.search(r"跨页|横跨两页|查图|找.{0,6}图|画什么图|怎么画|怎样画|用什么图|图怎么|图如何|子图|画一[张幅]|示意图", query) or (terms and ("图" in query or any(k in query for k in ("箭头", "波形", "回路"))))
+        if shape or _visual_request(query) or re.search(r"跨页|横跨两页|查图|找.{0,6}图|画什么图|怎么画|怎样画|用什么图|图怎么|图如何|子图|画一[张幅]|示意图", query) or (terms and ("图" in query or any(k in query for k in ("箭头", "波形", "回路"))))
         else None
     )
     notes = lib.search(query, paper=paper, top=50, rank_by="relevance", mode=mode)
@@ -492,21 +555,38 @@ def examples(lib, query, section=None, paper=None, purpose="edit", top=3, mode="
     blend.extend(general[:1])
     blend.extend(chapters[1:])
     blend.extend(general[1:])
+    paired_note = (comparison_note(lib, extra["主张回查"])
+                   if task == "实验" and purpose == "edit" else None)
+    if paired_note:
+        blend = [paired_note] + [r for r in blend if r["uid"] != paired_note["uid"]]
     chosen = [as_note(r) for r in choose(blend, top, separate)]
+    if paired_note and chosen:
+        matched = extra["主张回查"]["结果"][0]
+        chosen[0]["同篇核对"] = {k: matched[k] for k in ("编号", "图表", "比较位置", "适用条件", "必须保留的限制")}
     if purpose == "edit":
         link_notes(lib, chosen, query)
     raw = lib.search(query, section=task, paper=paper, kind="原文", top=top, rank_by=rank, mode=mode)
     # Surface the prose the selected note actually refers to before independent matches.
     linked = []
+    if paired_note:
+        sources = extra["主张回查"]["结果"][0]["关联原文"]
+        linked.extend(lib.show(x["编号"])["记录"] for x in sources if x["章节"] == task)
     for r in chapters:
         if r["source_uids"]:
             candidates = [lib.show(uid)["记录"] for uid in r["source_uids"]]
             linked.append(next((u for u in candidates if u["section"] == task), candidates[0]))
     paired = [lib.show(pair["章节"][task]["原文"][0]["编号"])["记录"] for pair in extra["同篇对照"]]
-    union = list({u["uid"]: u for u in [*paired, *linked[:1], *raw, *linked[1:]]}.values())
+    # A verified comparison may need both the main effect and its exception.
+    lead = min(len(sources), top) if paired_note else 1
+    union = list({u["uid"]: u for u in [*paired, *linked[:lead], *raw, *linked[lead:]]}.values())
     raw = choose(union, top, separate, lambda r: not task or r["section"] == task)
+    from reading_graph import Reader
+    reader = Reader(lib)
+    text_hits = [brief(r) for r in raw]
+    reader.add_context(text_hits, raw)
     return {
         "库版本": lib.version,
+        "关联索引": reader.key if reader.index else "仅原库。" + reader.key,
         "任务": purpose,
         "检索模式": mode,
         "适用章节": task,
@@ -515,7 +595,7 @@ def examples(lib, query, section=None, paper=None, purpose="edit", top=3, mode="
         "章节案例": [as_note(r) for r in chapters],
         "通用笔记": [as_note(r) for r in choose(general, top, separate)],
         "实验对读": cards,
-        "同章节原文": [brief(r) for r in raw],
+        "同章节原文": text_hits,
         "配图": plots,
         **extra,
         "提示": "样例只供借鉴写法。跨章节优先看同篇对照，独立命中的片段可能跨篇。未检到不代表原文未写。核对统计条件和图表原件，图文冲突先查原始记录。作者偏好不作为实验或期刊要求的依据。",

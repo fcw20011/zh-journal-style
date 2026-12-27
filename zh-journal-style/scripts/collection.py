@@ -7,6 +7,7 @@ from corpus import sha, where
 from ingest import JOURNAL, RESEARCH
 from retrieval import DEPTH, Library, fuse, locate, tokens
 from vector_store import Vectors, validate
+from query_scope import query_vector
 from vectors import SCHEMA, DIMS
 
 VERSION = 2
@@ -148,7 +149,7 @@ class Collection:
             for rank, (n,) in enumerate(self.db.execute(bm25, [*params, expr, DEPTH]), 1):
                 ranks[n]["BM25"] = rank
         if mode in ("hybrid", "vector"):
-            qvec = self.vectors.encoder.query(query)
+            qvec = query_vector(self.vectors.encoder, query)
             for field, label in (("content_id", "内容"), ("intent_id", "意图")):
                 ids = self.vectors.nearest(qvec, field, sql, params, DEPTH)
                 if not ids:
