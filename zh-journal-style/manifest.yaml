@@ -1,0 +1,48 @@
+# 单入口，只在任务匹配时加载模块。实刊数值属于试排参考，投稿模板优先。
+version: '6.0'
+common: [core/原则.md, references/author.md]
+journals:
+  信息安全学报:
+    file: journals/信息安全学报.md
+    columns_mm: [83, 174]
+modules:
+  writing:
+    title: 组织论证
+    match: '论证|贡献|框架规划|章节安排|大纲|提纲|起草|写一篇|摘要|引言|结论|方法段|写方法|贡献点|研究问题|组织全文|支撑.{0,5}结论'
+    refs: [references/argument.md, templates/论文论证核对表.md, core/术语.md]
+    commands: [outline, argument, examples]
+  polishing:
+    title: 中文改写
+    match: '润色|压缩|改写|精简|改标题|缩短|精炼|改稿|表达|语病|重写|术语|统一符号|改一改|改一下|改成|缩写|改下|去掉.{0,3}味|降低.{0,4}味|删掉套话'
+    refs: [references/clarity.md, references/conventions.md, core/术语.md]
+    commands: [lint, check, style]
+  figure:
+    title: 设计与审校图表
+    match: '画图|绘图|配图|图标|图[内中文字表例题注]|图里的|图里|图像|图\s*\d|图形|图示|图如何|图怎么|图面|画一张|画个|画一幅|画张|配色|遮字|越框|架构图|框架图|结构图|流程图|示意图|折线图|柱状图|柱图|箱线图|散点图|排版|三线表|标签太|图太|做图|查图|改图|出图|误差线|svg|figure'
+    refs: [references/figures.md, references/links.md, core/核查.md]
+    commands: [figures, tables, trace, figcheck]
+  experiment:
+    title: 实验叙述
+    match: '消融|实验|对照组|对比结果|分组|总体|性能分析|结果段|结果分析|要写哪些|逐行|逐项报|念表|报数|取舍|退化|失败组|代价|取值|退步|回落|报哪些|所有结果|结果都|全部结果|结果全|写哪些数字|哪几个数|哪组数据|哪些数字'
+    refs: [references/experiments.md, references/links.md, templates/实验结果核对表.md]
+    commands: [examples, trace, chain]
+  statistics:
+    title: 统计与数据复核
+    match: '统计|复算|重算|核算|查数据|检查数据|误差[线棒条带]|置信|分母|按帧|按语句|会话级|帧级|语句级|样本数|独立样本|标准差|标准误|重复试验|显著|百分比|分位|平均值|均值|中位数|核[对查验].{0,8}(数据|读数|数字|指标|时延)|计时口径|样本量|CSV|\b(?:sd|se|ci|n\s*=|p95|p99)\b'
+    refs: [references/evidence.md, core/核查.md, templates/实验结果核对表.md]
+    commands: [stats, evidence, argument]
+  citation:
+    title: 引文核查
+    match: '引文|引用|文献|卷期|著录|参考书目|作者顺序|bibtex|\.bib\b|doi|引注|撤稿'
+    refs: [references/evidence.md, references/conventions.md]
+    commands: [refcheck, evidence]
+  reviewer:
+    title: 审读
+    match: '审稿|评审|审读|分析稿件|只读分析|通读稿件|盲审|外审|审查|评阅|审一遍|审论文|审一下|审整篇|通读|复核全文|全稿检查|形式审查|审校整篇|反方|审阅|reviewer'
+    refs: [references/reviewer.md, references/argument.md, templates/审稿意见表.md, core/核查.md]
+    commands: [review, review-pack, argument]
+  revision:
+    title: 返修与投稿
+    match: '逐项复核|复审|回复|答复|意见|返修|修改说明|改前|改后|修改稿|修订稿|投稿|投前|交稿|投递|送审|终稿|交付|投稿信|docx|word|三线表|rebuttal'
+    refs: [references/revision.md, templates/修改复审表.md, core/术语.md]
+    commands: [recheck, response, submit]

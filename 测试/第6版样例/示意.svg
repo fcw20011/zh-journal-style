@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 330" width="166mm" height="66mm">
+  <title>合成演练，三行说明文字堆在同一个框中</title>
+  <rect width="830" height="330" fill="white"/>
+  <g font-family="Microsoft YaHei, sans-serif" text-anchor="middle" font-size="25" fill="#233548">
+    <rect x="30" y="37" width="315" height="256" rx="8" fill="#edf3fb" stroke="#526982" stroke-width="3"/>
+    <text x="187" y="103">将输入语音分帧</text>
+    <text x="187" y="168">按照每帧的数据</text>
+    <text x="187" y="233">嵌入水印比特</text>
+    <line x1="345" x2="450" y1="165" y2="165" stroke="#526982" stroke-width="4"/>
+    <path d="M450 165l-20 -12v24z" fill="#526982"/>
+    <rect x="450" y="37" width="350" height="256" rx="8" fill="#edf3fb" stroke="#526982" stroke-width="3"/>
+    <text id="output" x="625" y="170">输出已经完成嵌入处理的带水印语音</text>
+  </g>
+</svg>

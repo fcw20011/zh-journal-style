@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title detail">
+  <title id="title">zh-journal-style · 中文论文写作与审读</title>
+  <desc id="detail">打开的论文左页有标记的段落，右页是图表。放大镜指向其中一组数据。</desc>
+  <defs>
+    <linearGradient id="ink" x2="1" y2=".28">
+      <stop stop-color="#102f38"/><stop offset=".63" stop-color="#103b3f"/><stop offset="1" stop-color="#14524f"/>
+    </linearGradient>
+    <linearGradient id="left">
+      <stop stop-color="#e5e5d5"/><stop offset=".1" stop-color="#fff9e8"/><stop offset=".88" stop-color="#fdf6e3"/><stop offset="1" stop-color="#dbdacb"/>
+    </linearGradient>
+    <linearGradient id="right">
+      <stop stop-color="#e2e2d1"/><stop offset=".12" stop-color="#fff9e8"/><stop offset="1" stop-color="#f8f1df"/>
+    </linearGradient>
+    <pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#a5d5c8" opacity=".34"/>
+    </pattern>
+    <clipPath id="bounds"><rect width="1200" height="300" rx="17"/></clipPath>
+  </defs>
+  <g clip-path="url(#bounds)">
+    <rect width="1200" height="300" fill="url(#ink)"/>
+    <g fill="none" stroke="#a8d2b7" stroke-width="1" opacity=".22">
+      <circle cx="944" cy="156" r="197"/><circle cx="944" cy="156" r="219"/>
+      <path d="M781 0v300m337-300v300M700 56h500M700 245h500" stroke-dasharray="2 7"/>
+    </g>
+    <path d="M699 0H1200V300H699z" fill="url(#dots)" opacity=".58"/>
+    <g stroke="#d3e5ce" opacity=".8" stroke-width="1.8">
+      <path d="M774 56h14m-7-7v14m330 182h14m-7-7v14"/>
+    </g>
+    <!-- The nib and its slit form a small proofreader's mark. -->
+    <g transform="translate(63 45)" fill="#f4c185">
+      <path d="M0 15 15 0h15l-4 25L1 30l12-12a5 5 0 1 0-2-2L0 27Z"/>
+      <path d="M14 31h14v3H11Z" opacity=".75"/>
+    </g>
+    <text x="110" y="72" font-family="Consolas,'SFMono-Regular','Liberation Mono',monospace" fill="#ebf4ed" font-size="28" letter-spacing="1.4">zh-journal-style</text>
+    <path d="M422 51v23" stroke="#a4c8bc" stroke-width="1.6" opacity=".58"/>
+    <text x="445" y="71" font-family="Georgia,serif" font-size="28" font-style="italic" fill="#f4c185">v6</text>
+    <text x="57" y="176" font-family="'Songti SC','Noto Serif CJK SC','Source Han Serif SC',SimSun,serif" font-size="68" font-weight="700" letter-spacing="3" fill="#fffbef">中文论文写作与审读</text>
+    <g font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="25" letter-spacing="3" fill="#c5e0d6">
+      <text x="64" y="248">实刊对读</text><text x="227" y="248">实验叙述</text>
+      <text x="390" y="248">图表设计</text><text x="553" y="248">证据核对</text>
+    </g>
+    <g fill="#f4c185"><circle cx="199" cy="239" r="3"/><circle cx="362" cy="239" r="3"/><circle cx="525" cy="239" r="3"/></g>
+    <!-- A spread, with a marked passage and a figure on facing pages. -->
+    <g transform="rotate(-5 941 150)">
+      <path d="M786 66Q865 52 945 87Q1023 56 1104 66V249Q1021 237 945 269Q869 237 786 249Z" fill="#08292e" opacity=".55" transform="translate(6 8)"/>
+      <path d="M781 56Q871 44 940 77Q1016 45 1101 56V240Q1019 229 940 259Q860 229 781 240Z" fill="#287569" stroke="#81bb9f" stroke-width="2"/>
+      <path d="M788 52Q867 42 940 75Q1013 43 1094 52V233Q1018 222 940 252Q861 222 788 233Z" fill="#e5d9ba"/>
+      <path d="M795 44Q870 34 940 68V243Q875 211 795 222Z" fill="url(#left)"/>
+      <path d="M940 68Q1008 35 1087 44V222Q1009 210 940 243Z" fill="url(#right)"/>
+      <path d="M940 68v175" fill="none" stroke="#a19e88" stroke-width="1.5"/>
+      <path d="M792 228Q868 217 937 248m7 0Q1009 218 1091 228" fill="none" stroke="#adad9a"/>
+      <path d="M823 40q10-1 20 0v41l-10-8-10 8Z" fill="#d87048"/>
+      <path d="M814 95q50-3 100 15" stroke="#194a48" stroke-width="7" fill="none"/>
+      <path d="M813 116q52 0 105 19m-105-7q51 0 82 11m-82 25q50-1 104 17m-104-5q36-1 85 12m-85 0q53-1 104 17" fill="none" stroke="#87a19a" stroke-width="3.7"/>
+      <path d="M811 146q53-1 108 19" fill="none" stroke="#f6cb83" stroke-width="12"/>
+      <path d="M814 146q51 0 102 18" fill="none" stroke="#866343" stroke-width="2.8"/>
+      <path d="m795 144 5 5 9-13" stroke="#cb633d" stroke-width="3.5" fill="none"/>
+      <path d="M966 82q47-15 99-13m-99 24q29-9 56-10" stroke="#81a199" stroke-width="3.5" fill="none"/>
+      <path d="M968 122v71q52-16 98-12" fill="none" stroke="#78988f" stroke-width="2"/>
+      <path d="M977 182v-30l12-3v30zm20-5v-43l12-2v43zm20-4v-63l12-1v63zm20-2v-39h12v39Z" fill="#519689"/>
+    </g>
+    <g transform="translate(1043 153)">
+      <path d="M35 38 93 96" stroke="#082b30" stroke-width="24" stroke-linecap="round" opacity=".34" transform="translate(3 7)"/>
+      <path d="M32 34 89 91" stroke="#efb978" stroke-width="13" stroke-linecap="round"/>
+      <path d="M55 57 91 93" stroke="#c45e3e" stroke-width="21" stroke-linecap="round"/>
+      <path d="M55 54 93 92" stroke="#ed9562" stroke-width="8" stroke-linecap="round"/>
+      <circle r="59" cy="3" fill="#153533" opacity=".23"/>
+      <circle r="57" fill="#f0ca86" stroke="#875a34" stroke-width="1.8"/>
+      <circle r="49" fill="#f3f5de" stroke="#135151" stroke-width="4"/>
+      <path d="M-32 21V-4h12v25m9 0v-41H1v41" fill="#29776f"/>
+      <path d="M10 21v-55h13v55" fill="#da7045"/>
+      <path d="M-34 26H34" stroke="#537771" stroke-width="2"/>
+      <path d="M-38-15a41 41 0 0 1 29-24" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

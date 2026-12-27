@@ -84,6 +84,8 @@ def main():
     parser.add_argument("--baseline", action="store_true", help="仅读旧版基准库")
     sub = parser.add_subparsers(dest="cmd", required=True)
     add_draft_commands(sub)
+    import workflows
+    workflows.register(sub)
     learn = sub.add_parser("learn", help="列出研究型论文的阅读线索，不改动库")
     learn.add_argument("--paper", help="展开一篇的章节、语言和实验线索")
     learn.add_argument("--out", type=Path)
@@ -207,6 +209,13 @@ def main():
     lint = sub.add_parser("lint", help="对单篇 UTF-8 稿件做中文期刊体例快检（标题、公式称谓、结论篇幅、引用与术语）")
     lint.add_argument("draft", type=Path)
     args = parser.parse_args()
+    if args.cmd in workflows.V6:
+        if args.baseline:
+            parser.error("第 6 版工具不读取旧基准，不支持 --baseline")
+        if args.out and args.out.exists():
+            raise ValueError("输出文件已存在，请使用新文件名")
+        emit(workflows.run(args, sub.choices), args.out)
+        return
     if args.cmd in ("outline","evidence","review","style","recheck"):
         emit(draft_command(args), args.out)
         return
@@ -251,7 +260,8 @@ def main():
         raise ValueError("--baseline 仅支持只读命令")
     if args.cmd == "enrich":
         from readings import enrich as apply_readings
-        if not filename(root).is_file():raise ValueError("需已有增量库，未创建索引")
+        if not filename(root).is_file():
+            raise ValueError("需已有增量库，未创建索引")
         emit(apply_readings(root,dry_run=args.dry_run))
         return
     if args.cmd == "init":
@@ -326,7 +336,8 @@ def main():
         elif args.cmd == "tables":
             from writing_query import table_search
             from casebook import writing_hints
-            if args.number is not None and args.number<1:table.error("表号须为正数")
+            if args.number is not None and args.number < 1:
+                table.error("表号须为正数")
             emit(table_search(lib,args.query,args.paper,args.top,args.mode,args.number,writing_hints(args.query)))
         elif args.cmd == "chain":
             from readings import trail
@@ -344,7 +355,8 @@ def main():
                 report={"本地批次":[x.name for x in sorted(folder.iterdir()) if x.is_dir() and v4.HEX.fullmatch(x.name)] if folder.exists() else []}
             else:
                 pack,key=v4.active(lib)
-                if args.verify and not pack:raise ValueError(key)
+                if args.verify and not pack:
+                    raise ValueError(key)
                 report=v4.verify(lib,key) if args.verify else v4.describe(lib,pack,key)
             emit(report,args.out)
         elif args.cmd == "coverage":
@@ -366,7 +378,8 @@ def main():
                          top=args.top, offset=args.offset)
             if args.locate:
                 from plate_layout import proposed_slices
-                for row in result["结果"]: row["自动图界候选"]=proposed_slices(row)
+                for row in result["结果"]:
+                    row["自动图界候选"] = proposed_slices(row)
             emit(result)
         elif args.cmd == "features":
             emit(lib.features(args.journal, args.paper_type))

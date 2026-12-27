@@ -323,7 +323,9 @@ def review(path: Path) -> dict:
             )
     for claim in data["候选主张"]:
         s = claim["片段"]
-        if re.search(r"显著(?:性|地|提高|提升|降低|优于|下降|改善|差异)", s):
+        # A stated absence of testing is a limitation, not itself a positive result.
+        assertion = re.sub(r"(?:尚未|未|没有)(?:开展|进行|执行|检验|评估)(?:过)?(?:统计)?显著性(?:检验|测试|分析)?", "", s)
+        if re.search(r"显著(?:性|地|提高|提升|降低|优于|下降|改善|差异)", assertion):
             add(
                 f"L{claim['行']}",
                 "核对显著性表述依据：" + s[:80],

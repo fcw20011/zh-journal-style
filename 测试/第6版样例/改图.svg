@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 330" width="83mm" height="33mm">
+  <title>合成演练，逐帧嵌入示意图</title>
+  <desc>左侧输入语音在波形上分帧。水印比特从上方进入嵌入步骤。右侧是带水印的语音。</desc>
+  <rect width="830" height="330" fill="white"/>
+  <g fill="none" stroke="#254867" stroke-width="5" stroke-linejoin="round">
+    <path d="M18 181h16l6 -14 10 42 9 -58 9 40 10 -22 10 13 6 0 8 -27 10 62 8 -72 10 55 9 -34 7 13 13 2 9 -21 10 45 9 -52 8 37 7 -10 23 1"/>
+    <path d="M603 181h16l6 -14 10 42 9 -58 9 40 10 -22 10 13 6 0 8 -27 10 62 8 -72 10 55 9 -34 7 13 13 2 9 -21 10 45 9 -52 8 37 7 -10 23 1"/>
+    <path stroke="#18766f" stroke-width="3" stroke-dasharray="8 6" d="M31 121v119M94 121v119M161 121v119M218 121v119"/>
+    <path stroke="#18766f" stroke-width="5" d="M653 229h18m18 0h18m18 0h18"/>
+    <rect x="327" y="129" width="176" height="104" rx="12" fill="#eef4fa"/>
+    <line x1="237" y1="181" x2="306" y2="181"/>
+    <line x1="523" y1="181" x2="575" y2="181"/>
+    <line x1="415" y1="76" x2="415" y2="107"/>
+  </g>
+  <path fill="#254867" d="M320 181l-20 -11v22zM589 181l-20 -11v22zM415 122l-11 -20h22z"/>
+  <g fill="#17334d" font-family="Microsoft YaHei, sans-serif" font-size="31" text-anchor="middle">
+    <text x="122" y="289">语音分帧</text>
+    <text x="415" y="192">逐帧嵌入</text>
+    <text x="706" y="289">含水印语音</text>
+    <text fill="#126458" x="415" y="51">水印比特 1 0 1 …</text>
+  </g>
+</svg>

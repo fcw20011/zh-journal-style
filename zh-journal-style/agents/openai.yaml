@@ -1,4 +1,4 @@
 interface:
   display_name: "中文期刊写作与复审（个人版）"
-  short_description: "参考本地研究型实刊，精简实验叙述与配图，核对论文证据并逐项复审"
+  short_description: "参考本地实刊，改写论文与图表，复算统计结果，核对引文和逐条返修"
   default_prompt: "请用 $zh-journal-style 结合本地实刊和我的稿件，梳理论证与实验结果，保留关键对照和例外，标明需要核实的证据。"
