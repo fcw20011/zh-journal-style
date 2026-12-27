@@ -116,6 +116,8 @@ if (-not (Test-Path -LiteralPath (Join-Path $source 'SKILL.md') -PathType Leaf))
 
 默认检索研究型论文，排除综述。第 5 版可以从图表跳到同篇正文，分别查看实验条件、观察结果和结论的适用范围。
 
+**可选千问检索**　日常仍用本地 BGE 和 BM25。只想改善首条结果时，可用 `--rerank` 让千问重排候选，无需另建索引。已有千问索引时，单用 `--provider qwen` 只发送问题。使用前请核对[外发范围、建库与离线回退](zh-journal-style/references/qwen.md)。
+
 **新设备**　先[准备命令行环境](#准备命令行环境)，再按顺序完成以下三步。
 
 1. [恢复第 3 版工作库](写作库快照/v3/README.md#恢复工作库)。复用第 2 版原件和第 3 版索引，核对 77 个文件。保留该窗口中的 `$root`、`$py` 和 `$cli`。

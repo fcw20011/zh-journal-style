@@ -46,6 +46,7 @@ class Collection:
                 self.close()
                 raise
         self.vectors = Vectors(self.db, root, backend)
+        self.cloud = None  # Only explicit, read-only queries install a per-call adapter.
 
     def check_schema(self):
         row = self.db.execute("SELECT format,encoder FROM state").fetchone()
@@ -118,6 +119,10 @@ class Collection:
         if not words:
             raise ValueError("请描述一个具体的写作问题。")
         conditions, params = " WHERE 1=1", []
+        if self.cloud is not None:
+            extra, bound = self.cloud.scope(journal, paper_type)
+            conditions += " AND " + extra
+            params.extend(bound)
         for field, value in (("d.journal", journal), ("d.category", paper_type),
                              ("u.section", section), ("u.paper", paper)):
             if value is not None and value != "全部":
@@ -149,9 +154,10 @@ class Collection:
             for rank, (n,) in enumerate(self.db.execute(bm25, [*params, expr, DEPTH]), 1):
                 ranks[n]["BM25"] = rank
         if mode in ("hybrid", "vector"):
-            qvec = query_vector(self.vectors.encoder, query)
+            vectors = self.cloud.vectors if self.cloud is not None else self.vectors
+            qvec = query_vector(vectors.encoder, query)
             for field, label in (("content_id", "内容"), ("intent_id", "意图")):
-                ids = self.vectors.nearest(qvec, field, sql, params, DEPTH)
+                ids = vectors.nearest(qvec, field, sql, params, DEPTH)
                 if not ids:
                     continue
                 rank = {v: r for r, v in enumerate(ids, 1)}
@@ -170,7 +176,10 @@ class Collection:
 
         def fetch(n):
             return decode(self.db.execute(SELECT_ROW + ACTIVE + " WHERE u.n=?", (n,)).fetchone())
-        return fuse(ranks, fetch, paper, kind, top, mode, rank_by)
+        reorder = None
+        if self.cloud is not None and self.cloud.rerank:
+            reorder = lambda hits: self.cloud.reorder(query, hits)
+        return fuse(ranks, fetch, paper, kind, top, mode, rank_by, reorder=reorder)
 
     def summary(self):
         query = """SELECT d.journal,d.category,count(*) FROM documents d

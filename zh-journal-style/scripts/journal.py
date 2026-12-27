@@ -7,6 +7,7 @@ from pathlib import Path
 import sqlite3
 import sys
 
+import qwen_cli
 from corpus import CONTEXT, where
 from figures import figures
 from ingest import JOURNAL, RESEARCH, TYPES, KINDS
@@ -208,7 +209,12 @@ def main():
     check.add_argument("--offline",action="store_true",help="仅用标准库比较两稿，不查语料重合")
     lint = sub.add_parser("lint", help="对单篇 UTF-8 稿件做中文期刊体例快检（标题、公式称谓、结论篇幅、引用与术语）")
     lint.add_argument("draft", type=Path)
+    qwen_cli.register(sub, (find, example, table, fig))
     args = parser.parse_args()
+    if args.cmd == "cloud":
+        emit(qwen_cli.run(args))
+        return
+    qwen_cli.validate_args(args)
     if args.cmd in workflows.V6:
         if args.baseline:
             parser.error("第 6 版工具不读取旧基准，不支持 --baseline")
@@ -277,6 +283,8 @@ def main():
         emit(switch(root, args.cmd, args.key, args.strict))
         return
     use_collection = filename(root).is_file() and not args.baseline
+    if qwen_cli.online(args) and not use_collection:
+        raise ValueError("千问查询需要增量库，不能使用旧基准。")
     if args.cmd == "build":
         if use_collection:
             raise ValueError("增量库已启用，请用 sync。旧版 build 会重写基准资料，不能用于日常导入。")
@@ -338,7 +346,8 @@ def main():
             from casebook import writing_hints
             if args.number is not None and args.number < 1:
                 table.error("表号须为正数")
-            emit(table_search(lib,args.query,args.paper,args.top,args.mode,args.number,writing_hints(args.query)))
+            emit(qwen_cli.query(args, lib, lambda: table_search(
+                lib, args.query, args.paper, args.top, args.mode, args.number, writing_hints(args.query))))
         elif args.cmd == "chain":
             from readings import trail
             emit(trail(lib,args.paper,claim=args.claim,question=args.question,target=args.target))
@@ -366,13 +375,15 @@ def main():
             emit({**coverage(lib),"增强":describe(lib,*active(lib)), "关联索引":link_index.status(lib)})
         elif args.cmd == "examples":
             from casebook import examples
-            emit(examples(lib, args.query, args.section, args.paper, args.purpose, args.top, args.mode, args.project, args.skip_pref))
+            emit(qwen_cli.query(args, lib, lambda: examples(
+                lib, args.query, args.section, args.paper, args.purpose, args.top, args.mode, args.project, args.skip_pref)))
         elif args.cmd == "evaluate":
             from evaluation import evaluate_all
             emit(evaluate_all(lib))
         elif args.cmd == "figures" and args.intent:
             from casebook import related_plots
-            emit(related_plots(lib, args.query, args.paper, args.top, args.number, args.cases, args.mode))
+            emit(qwen_cli.query(args, lib, lambda: related_plots(
+                lib, args.query, args.paper, args.top, args.number, args.cases, args.mode)))
         elif args.cmd == "figures":
             result=figures(lib, args.query, paper=args.paper, number=args.number, cases=args.cases,
                          top=args.top, offset=args.offset)
@@ -395,8 +406,9 @@ def main():
                 filters = {"journal": args.journal, "paper_type": args.paper_type}
             elif args.journal not in ("全部", JOURNAL) or args.paper_type not in ("全部", RESEARCH):
                 raise ValueError("基准库仅含信息安全学报的研究型论文")
-            found = lib.search(args.query, args.section, args.paper, args.kind, args.move,
-                               args.top, args.mode, rank_by=args.rank, **filters)
+            found = qwen_cli.query(args, lib, lambda: lib.search(
+                args.query, args.section, args.paper, args.kind, args.move,
+                args.top, args.mode, rank_by=args.rank, **filters))
             if args.json:
                 emit(found)
             elif not found:

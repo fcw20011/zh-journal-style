@@ -85,7 +85,7 @@ def eligible(rec, section, paper, kind, move):
             and (not move or move in rec["moves"]))
 
 
-def fuse(ranks, fetch, paper, kind, top, mode, rank_by="diverse"):
+def fuse(ranks, fetch, paper, kind, top, mode, rank_by="diverse", *, reorder=None):
     smoothing = NOTE_K if mode == "hybrid" and kind not in ("原文", "全部") else K
     hits = []
     for i, contributions in ranks.items():
@@ -95,6 +95,9 @@ def fuse(ranks, fetch, paper, kind, top, mode, rank_by="diverse"):
         score = sum(1/(smoothing+rank) for rank in contributions.values())
         hits.append(dict(r, score=round(score, 8), ranks=contributions, source=locate(r)))
     hits.sort(key=lambda v: (-v["score"], v["uid"]))
+    if reorder is not None and len(hits) > 1:
+        # Score the strongest RRF candidates before selecting one result per paper.
+        hits = reorder(hits)
     if not paper and rank_by == "diverse":
         seen, unique, extra = set(), [], []
         for row in hits:

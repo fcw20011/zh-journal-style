@@ -40,6 +40,7 @@ $entry = Join-Path $root 'zh-journal-style/scripts/journal.py'
 ```
 
 - 参照期刊、研究样本或遇到具体写作难点时，按[本地检索](references/retrieval.md)用读者的问题查例，核对来源章节和适用章节。用 `profile --query 问题` 查看本次适用的个人偏好。明确稿件时可加 `--project 稿件代号`。本次意见不自动保存。
+- 默认在本机检索。只有外发范围获得授权时才用[千问检索](references/qwen.md)。`--rerank` 会发送通用问题和候选片段，`--provider qwen` 单用只发送问题。私稿与个人偏好留在本机。导入后用 `cloud plan` 离线检查增量，建库另行核对授权。
 - 先读相关原文，必要时回到 PDF 原页。比较章节、归纳规律要说明篇数、分母和例外。频次用完整的可比材料统计，不由索引片段推算。明显冲突或定位不足的例子不得作为结论依据。库不可用时说明未检索，继续核对已给稿件。
 - 已知图表号时按[同篇回读](references/links.md)查引出段落、实测条件和例外。核实图形细节看[预览和原件](references/enhancement.md)。实刊只供学习写法，稿件事实与读数必须回到作者材料。
 

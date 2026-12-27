@@ -125,7 +125,7 @@ def rank_notes(hits, query, task, hints, *, art=False):
     def value(r):
         main = r["logic"]
         body = r["text"]
-        score = float(r["score"])
+        score = float(r.get("rank_weight", r["score"]))
         strong = sum(t in main for t in words)
         weak = sum(t in body for t in words if t not in main)
         boost = 1 + min(strong, 3) * 0.38 + min(weak, 3) * 0.12
