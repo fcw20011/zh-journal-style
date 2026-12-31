@@ -1,0 +1,3 @@
+# Batch fingerprints include the exact bytes of reference files.
+zh-journal-style/references/*.json text eol=lf
+zh-journal-style/references/*.csv text eol=lf

@@ -1,0 +1,7 @@
+# Preserve all indexed bytes when Git for Windows enables autocrlf.
+写作库数据/** -text
+*.sqlite binary
+*.png binary
+# Generated pages embed bundled libraries and the complete graph.
+*.html -diff
+SHA256SUMS text eol=lf
