@@ -14,9 +14,21 @@ def _source(path, page):
 
 def _paragraph(g, identifier, path):
     b = g["parents"][identifier]
-    return {"段落": g["paper"] + "/" + identifier, "章节": b["section"], "位置": b["heading"],
-            "章节来源": b.get("source", "自动解析，待核"), "PDF页": [b["first"], b["last"]],
-            "原页": _source(path, b["first"]), "正文": b["text"]}
+    out = {"段落": g["paper"] + "/" + identifier, "章节": b["section"], "位置": b["heading"],
+           "章节来源": b.get("source", "自动解析，待核"), "PDF页": [b["first"], b["last"]],
+           "原页": _source(path, b["first"]), "正文": b["text"]}
+    if b["last"] > b["first"]:
+        # The PDF text layer may insert table rows in the middle of a sentence.
+        # Preserve the indexed text verbatim. Sharing a page is not a support edge.
+        out["跨页核对"] = {
+            "提示": "跨页抽取可能夹入图表、栏间文字或页眉。请对照前页末行和续页首行，勿直接拼句或取数。",
+            "原页链接": [_source(path, i) for i in range(b["first"], b["last"] + 1)],
+            "页内图表仅供定位": [
+                name for name, t in g["targets"].items()
+                if t["first"] <= b["last"] and t["last"] >= b["first"]
+            ],
+        }
+    return out
 
 
 def _anchor(a, path):

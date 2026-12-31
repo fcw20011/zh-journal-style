@@ -10,6 +10,7 @@ from collections import Counter
 
 from figures import normalized
 from plot_intent import parse, eligible, entrances, routes
+from edit_intent import overrides
 from retrieval import tokens
 
 # Group by source quality. General writing words are weak evidence of a topic.
@@ -98,6 +99,8 @@ def rank_plots(lib, rows, query, shape, terms, paper=None, number=None, mode="hy
     intent = parse(q)
     q = intent.focus
     options = routes(q)
+    if "图标" in dict(intent.excluded) or "D-3" in overrides(query):
+        options = [(name, pat) for name, pat in options if name != "图标减字"]
     if not q and intent.excluded:
         return [], [], "仅指定了排除条件，请补充需要的对象或画法"
     features, expanded = terms_for(q, shape, terms)

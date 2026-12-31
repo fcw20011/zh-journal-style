@@ -6,6 +6,8 @@ from collections import Counter, defaultdict
 
 _BOUNDS = {
     "不超过": "≤",
+    "未超过": "≤",
+    "没有超过": "≤",
     "不大于": "≤",
     "至多": "≤",
     "<=": "≤",
@@ -13,6 +15,7 @@ _BOUNDS = {
     "不少于": "≥",
     "不小于": "≥",
     "不低于": "≥",
+    "未低于": "≥",
     "至少": "≥",
     ">=": "≥",
     "≥": "≥",
@@ -56,6 +59,10 @@ def measurement_changes(a, b):
             continue
         new = after[number]
         if old.keys() == new.keys():
+            # A repeated literal can change units without changing the set
+            # of units. Pure additions/removals are already listed by changes().
+            if old != new and sum(old.values()) == sum(new.values()):
+                notes.append({"数值": number, "改前": list(old.elements()), "改后": list(new.elements())})
             continue
         if any(v != number for v in set(old) | set(new)):
             notes.append({"数值": number, "改前": list(old), "改后": list(new)})

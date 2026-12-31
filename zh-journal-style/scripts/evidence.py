@@ -38,7 +38,7 @@ _ENV_NAMES = {
 }
 _PANDOC_KEY = r"[A-Za-z0-9_][\w.:-]*"
 _BOUNDARY = re.compile(
-    r"未能|未达|未覆盖|未验证|仅在|仅限|限于|例外|除外|退化|失效|失败|局限|仍需|不适用|无法|不足以|不能|不满足"
+    r"未能|未达|未覆盖|未验证|未通过|未满足|未显著|仅在|仅限|限于|例外|除外|退化|回落|失效|失败|局限|仍需|不适用|无法|不足以|不能|不满足"
 )
 _CONDITION = re.compile(
     r"(?:在|当|若|对于|针对)[^，。；]{1,45}?(?:条件下|场景下|数据集上|时|下|中|上)(?=[，。、\s]|$)|"
@@ -54,7 +54,7 @@ _RESULT = re.compile(
 _EXT = re.compile(r"\\(input|include|subfile|bibliography|addbibresource)\s*(?:\[[^]]*\])?\{([^{}]+)\}")
 
 
-def _visible(text, tex):
+def _visible(text, tex, *, keep_blanks=False):
     """Preserve physical line numbers, including within fenced code and comments."""
     fence = None
     for n, line in enumerate(text.splitlines(), 1):
@@ -62,7 +62,11 @@ def _visible(text, tex):
             if re.search(fence, line):
                 fence = None
             continue
+        if keep_blanks and not line.strip():
+            yield n, ""
+            continue
         if tex:
+            line = re.sub(r"\\verb\*?([^a-zA-Z\s]).*?\1", "", line)
             line = re.sub(r"(?<!\\)((?:\\\\)*)%.*", r"\1", line)
             start = re.search(r"\\begin\{(verbatim\*?|lstlisting|minted|comment)\}", line)
             if start:
@@ -82,7 +86,7 @@ def _visible(text, tex):
             if "<!--" in line:
                 fence = "-->"
                 line = line.split("<!--", 1)[0]
-            line = re.sub(r"`[^`]*`", "", line)
+            line = re.sub(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)", "", line)
         if line.strip():
             yield n, line.strip()
 
@@ -106,7 +110,15 @@ def _heading(line, tex):
             "实验结果",
             "讨论",
             "结论",
+            "结论与展望",
+            "总结与展望",
+            "结语",
+            "结束语",
+            "结论与讨论",
             "参考文献",
+            "附录",
+            "致谢",
+            "References",
         }:
             return "文本标题", line, ""
     return None
@@ -324,14 +336,20 @@ def review(path: Path) -> dict:
     for claim in data["候选主张"]:
         s = claim["片段"]
         # A stated absence of testing is a limitation, not itself a positive result.
-        assertion = re.sub(r"(?:尚未|未|没有)(?:开展|进行|执行|检验|评估)(?:过)?(?:统计)?显著性(?:检验|测试|分析)?", "", s)
-        if re.search(r"显著(?:性|地|提高|提升|降低|优于|下降|改善|差异)", assertion):
+        assertion = re.sub(
+            r"(?:尚未|未|没有|未曾)(?:开展|进行|执行|检验|评估|做)(?:过)?(?:统计)?显著性(?:检验|测试|分析)?", "", s
+        )
+        if re.search(r"显著(?:性|地|提高|提升|降低|优于|下降|改善|差异)|差异(?:并)?不显著", assertion):
             add(
                 f"L{claim['行']}",
                 "核对显著性表述依据：" + s[:80],
-                "若声称统计显著，给出检验、样本和结果的可查位置。仅描述幅度时使用具体差异。",
+                "无论差异是否显著，统计判断均应给出检验、样本和结果的位置。仅描述幅度时使用具体差异。",
             )
-        if re.search(r"最优|均优于|全部达标|所有.*?均|始终|均满足|保证实时", s):
+        if any(
+            re.search(r"最优|(?<!平)均(?:优于|满足)|全部达标|所有.*?均|始终|保证实时", part)
+            and not re.search(r"并非|并不|并未|并不能|不能保证|无法保证|不保证|并不是|未必|不都", part)
+            for part in re.split("[，,]", s)
+        ):
             add(
                 f"L{claim['行']}",
                 "核对概括范围：" + s[:80],

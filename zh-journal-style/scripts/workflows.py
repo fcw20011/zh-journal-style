@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import re
+from edit_intent import active_text
 
 BASE = Path(__file__).resolve().parents[1]
 V6 = ("guide", "figcheck", "stats", "argument", "refcheck", "review-pack", "response", "submit")
@@ -55,13 +56,7 @@ def guide(query="", *, modules=(), journal="信息安全学报", expand=False, c
     spec = cfg["journals"].get(journal)
     if spec:
         files.append(spec["file"])
-    # Split negative clauses before matching. A negative span is never a write permission.
-    positive = re.sub(
-        r"(?<!是不是)(?<!是否)(?:不用|不要|无需|不需要|不必|(?<![识分区级类特个判性差告辨鉴送甄])别|不做|跳过|暂不|不改|先不)"
-        r"[^，,。；;！？\n]*?(?=只(?:要|需|看|查|核|改|审|给|做|写|分析)|仅(?:需|查|看|核|改|给)|但|请|[，,。；;！？\n]|$)",
-        "",
-        query,
-    )
+    positive = active_text(query)
     if modules:
         invalid = set(modules) - set(items)
         if invalid:

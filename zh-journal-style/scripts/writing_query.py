@@ -2,6 +2,7 @@
 
 import re
 from corpus import sha
+from edit_intent import active_text
 from preferences import profile
 from readings import published
 
@@ -11,10 +12,10 @@ from readings import published
 SECTIONS = {
     "摘要": "摘要|文摘",
     "引言": "引言|绪论|前言|开篇",
-    "结论": "结论(?:部分|段落|一节|章节|段)?|结语|结束语|展望",
+    "结论": "结论(?:部分|段落|一节|章节|段)?|结语|结束语|总结与展望|展望",
     "方法": "方法部分|方法章节|方法章|方法段|方法小节|方法一节|设计原理|方案设计|方法设计",
-    "实验": "实验(?:结果|段落|部分|章节|章|段)?|结果部分|消融|参数选取|实验设置|读数|报数",
-    "讨论": "讨论部分|讨论段|讨论章节",
+    "实验": "实验(?:结果|段落|部分|章节|章|段)?|结果(?:部分|段落|段)|消融|参数选取|实验设置|读数|报数",
+    "讨论": "讨论部分|讨论段|讨论章节|讨论(?=怎么写|如何写|写法|[，。！？?]|$)",
     "相关工作": "相关工作|研究现状",
     "附录": "附录",
     "理论分析": "理论分析|理论推导",
@@ -24,11 +25,16 @@ SECTIONS = {
 def route(query, explicit=None):
     scored = {}
     found = []
+    active = active_text(query)
     for name, pat in SECTIONS.items():
         for m in re.finditer(pat, query):
+            if not active[m.start():m.end()].strip():
+                continue
             left = query[max(0, m.start() - 18) : m.start()]
             right = query[m.end() : m.end() + 18]
             score = 2 if m.start() < 3 else 0
+            if re.search(r"(?:只|仅)(?:需|要|帮我)?(?:修改|改写|改|写|看|精简|润色|压缩|调整)(?:一下|我的)?\s*$", left):
+                score += 14
             if re.search(
                 r"(?:写|写好|写成|改|改写|修改|精简|润色|起草|重写|放[进入到]|放在|移入|补到|检查|完成|请看|删掉|压缩)(?:一下|这篇|我的|这段|论文的)?$",
                 left,
@@ -62,16 +68,18 @@ def route(query, explicit=None):
         if scored[pick][0] >= 0:
             target = pick
     if not target:
-        if re.search("摘要|文摘", query) and not scored.get("结论"):
+        if re.search("摘要|文摘", active) and not scored.get("结论"):
             target = "摘要"
-        elif re.search("研究动机|背景太长|研究缺口|研究背景|开头背景", query):
+        elif re.search("研究动机|背景太长|研究缺口|研究背景|开头背景|引出(?:研究|技术)?(?:问题|难点|困难)", active):
             target = "引言"
+        elif re.search(r"(?:逐[项个条一]|全部|所有).{0,8}(?:结果|数字|读数)|结果(?:都|全部|全要)", active):
+            target = "实验"
         elif re.search(
             "实验|消融|数据集|参数|基线|指标|读数|报数|表格|对照组|误报|统计口径|小规模|误差线|达标|退化|开销|计时|运行时间|耗时|饱和|时延|阈值|分母|柱高|反转|图文冲突|图文不一致|样本量|折线|柱状|三线表",
-            query,
+            active,
         ):
             target = "实验"
-        elif re.search("架构图|流程图|框架图|结构图|训练.*推理|模块|算法|方法怎么|方法如何", query):
+        elif re.search("架构图|流程图|框架图|结构图|训练.*推理|模块|算法|方法怎么|方法如何", active):
             target = "方法"
     other = []
     for _, s in sorted(found):
@@ -86,7 +94,8 @@ def route(query, explicit=None):
 
 def scopes_for(query, task, plots):
     scopes = {"通用", task}
-    if plots or re.search("图[像示内中文字标题]|波形|折线|柱状|框图", query):
+    query = active_text(query)
+    if plots or re.search("图[像示内中文字标题里]|波形|折线|柱状|框图|改标签|缩短?标签", query):
         scopes.add("图")
     if re.search("表格|三线表|表[格内中题]|表\\s*\\d|列名|表头", query):
         scopes.add("表")
@@ -99,6 +108,16 @@ def scopes_for(query, task, plots):
 
 def focus_terms(q, hints):
     rules = [
+        (
+            re.search("背景|引言|开篇|开头|应用场景", q)
+            and re.search("引出|过渡|转入|切入|引入|转到|引向|太泛|铺垫", q)
+            and not re.search("列出贡献|贡献点|分条|逐条", q),
+            ("背景", "过渡", "场景", "聚焦") if "背景" in q else ("转入", "场景", "具体约束", "实际难点"),
+        ),
+        (
+            re.search("引言|开篇|开头", q) and re.search("贡献.{0,6}(?:列|分|几|条|项)|列出贡献", q),
+            ("贡献", "分项", "分条", "逐条"),
+        ),
         ("精简报数" in hints, ("趋势", "转折", "读数", "逐项", "精简", "少报", "端点")),
         ("分母" in hints, ("计数", "统计单位", "分母", "计入", "统计口径", "分组指标")),
         ("分组趋势" in hints, ("例外", "转折", "分组", "同向", "退化", "稳定性")),

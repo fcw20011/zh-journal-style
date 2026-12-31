@@ -141,6 +141,7 @@ def main():
     pg.add_argument("--retire",metavar="ID",help="停用本地偏好编号")
     example = sub.add_parser("examples", help="分栏检索写作笔记、实验对读、原文和配图")
     example.add_argument("query")
+    example.add_argument("--brief", action="store_true", help="精简展示，保留原文定位、主张条件、风险和待核提示")
     example.add_argument("--purpose", choices=("edit", "answer", "survey"), default="edit",
                          help="改稿、单点答疑、跨论文归纳")
     example.add_argument("--section", choices=(*CONTEXT, "其他正文"))
@@ -209,6 +210,7 @@ def main():
     check.add_argument("--offline",action="store_true",help="仅用标准库比较两稿，不查语料重合")
     lint = sub.add_parser("lint", help="对单篇 UTF-8 稿件做中文期刊体例快检（标题、公式称谓、结论篇幅、引用与术语）")
     lint.add_argument("draft", type=Path)
+    lint.add_argument("--out", type=Path, help="另存 UTF-8 JSON，拒绝覆盖已有文件")
     qwen_cli.register(sub, (find, example, table, fig))
     args = parser.parse_args()
     if args.cmd == "cloud":
@@ -245,7 +247,7 @@ def main():
             emit(update_profile(args.root.resolve(),args.accept,args.retire))
         return
     if args.cmd == "lint":
-        emit(lint_draft(args.draft))
+        emit(lint_draft(args.draft), args.out)
         return
     from collection import Collection, filename
     from releases import initialize, history, sync, switch, evaluate, edit_rule
@@ -374,9 +376,10 @@ def main():
             import link_index
             emit({**coverage(lib),"增强":describe(lib,*active(lib)), "关联索引":link_index.status(lib)})
         elif args.cmd == "examples":
-            from casebook import examples
-            emit(qwen_cli.query(args, lib, lambda: examples(
-                lib, args.query, args.section, args.paper, args.purpose, args.top, args.mode, args.project, args.skip_pref)))
+            from casebook import examples, concise
+            result = qwen_cli.query(args, lib, lambda: examples(
+                lib, args.query, args.section, args.paper, args.purpose, args.top, args.mode, args.project, args.skip_pref))
+            emit(concise(result) if args.brief else result)
         elif args.cmd == "evaluate":
             from evaluation import evaluate_all
             emit(evaluate_all(lib))

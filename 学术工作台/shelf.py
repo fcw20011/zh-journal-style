@@ -217,7 +217,7 @@ class Shelf:
     def state(self):
         snap,rows,_=self._data
         counts=snap.graph["meta"]["counts"]
-        return dict(papers=list(rows.values()),counts=counts,baseline=self.base.meta["version"],
+        return dict(papers=list(rows.values()),counts=counts,similar=snap.graph["similar"],baseline=self.base.meta["version"],
                     date=self.base.meta["date"],sources=len(self.base.P),stale=self.base.changed(),
                     model="BGE-base-zh-v1.5",dims=DIMS,limit=MAX_FILE//(1024*1024))
 

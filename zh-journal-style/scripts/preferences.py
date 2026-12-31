@@ -3,6 +3,7 @@
 import hashlib
 import json
 import re
+from edit_intent import overrides
 import sqlite3
 from contextlib import closing
 from pathlib import Path
@@ -129,13 +130,7 @@ def profile(root, scopes=None, *, query=None, project=None, disabled=()):
     selected = []
     selected_topics = set()
     # A request may temporarily supersede both a default and an accepted replacement.
-    here = set()
-    if re.search(
-        r"不(?:要|用|加|许用|使用|要加|要用|需要|必加)(?:任何)?图标|只改(?:文字|标签)|保留原布局", text
-    ):
-        here.add("D-3")
-    if re.search(r"逐(?:项|条|个)列出(?:所有|全部)?(?:结果|读数|数字)|必须逐项报数", text):
-        here.add("D-5")
+    here = overrides(text)
     replaced = set(disabled) | here
     for r in reversed(private):
         if r.get("稿件") and r["稿件"] != project:

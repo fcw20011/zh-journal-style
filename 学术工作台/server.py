@@ -1,5 +1,6 @@
 """Loopback web server for the journal workbench. Only document IDs resolve to files."""
 import argparse
+from collections import OrderedDict
 import contextlib
 import gzip
 import http.client
@@ -10,6 +11,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import subprocess
 import sys
 import threading
 from urllib.parse import urlsplit,unquote
@@ -24,8 +26,49 @@ os.environ["HF_HUB_OFFLINE"]="1"
 os.environ["TRANSFORMERS_OFFLINE"]="1"
 sys.dont_write_bytecode=True
 sys.path.insert(0,str(HERE))
-STATIC={"app.js":"text/javascript; charset=utf-8","app.css":"text/css; charset=utf-8","mark.svg":"image/svg+xml"}
+STATIC={"app.js":"text/javascript; charset=utf-8","app.css":"text/css; charset=utf-8",
+        "mark.svg":"image/svg+xml","landscape.png":"image/png"}
 PID=re.compile(r"[PRU][0-9a-zA-Z_-]{1,42}$")
+PAGE=re.compile(r"/page/([PRU][0-9a-zA-Z_-]{1,42})/([1-9][0-9]{0,3})/(small|large)\.jpg$")
+
+
+class PageCache:
+    """Bounded memory only. Always check the current file before serving a preview."""
+    def __init__(self):
+        self.lock=threading.Lock()
+        self.slots=threading.BoundedSemaphore(2)
+        self.items=OrderedDict()
+        self.total=0
+
+    def fetch(self,store,pid,number,size):
+        filename=store.get_pdf(pid)
+        if number>int(store.detail(pid)["paper"]["pages"]):
+            raise KeyError
+        key=(pid,filename.stat().st_mtime_ns,number,size)
+        with self.slots:
+            with self.lock:
+                if key in self.items:
+                    self.items.move_to_end(key)
+                    return self.items[key]
+            try:
+                job=subprocess.run([sys.executable,"-I","-B","-X","utf8",str(HERE/"render_page.py"),
+                    str(filename),str(number),"296" if size=="small" else "1550"],
+                    stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=12,cwd=HERE,
+                    creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0),
+                    env={k:v for k,v in os.environ.items() if k.upper() in
+                        ("SYSTEMROOT","WINDIR","LOCALAPPDATA","PATH","TEMP","TMP","LANG","HOME","USERPROFILE")})
+            except (subprocess.TimeoutExpired,OSError):
+                raise KeyError from None
+            image=job.stdout
+            if job.returncode or not image.startswith(b"\xff\xd8") or len(image)>6*1024*1024:
+                raise KeyError
+            with self.lock:
+                if key not in self.items:
+                    self.items[key]=image
+                    self.total+=len(image)
+                    while self.total>24*1024*1024 or len(self.items)>320:
+                        self.total-=len(self.items.popitem(last=False)[1])
+                return image
 
 
 @contextlib.contextmanager
@@ -72,6 +115,7 @@ class Desk(ThreadingHTTPServer):
         self.url=f"http://127.0.0.1:{self.port}"
         self.token=secrets.token_urlsafe(32)
         self.uploads=threading.BoundedSemaphore(2)
+        self.previews=PageCache()
         self.static={}
         for name,mime in STATIC.items():
             self.static["/"+name]=((HERE/name).read_bytes(),mime)
@@ -228,7 +272,7 @@ class Handler(BaseHTTPRequestHandler):
     def read_request(self):
         name=self.route;lib=self.server.store
         if name in self.server.static:
-            return self.body(*self.server.static[name],compress=True)
+            return self.body(*self.server.static[name],compress=name!="/landscape.png")
         if name=="/ping":
             return self.body(ID,"text/plain; charset=utf-8")
         if name=="/api/state":
@@ -244,6 +288,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.body(lib.detail(name[11:]),compress=True)
         if name.startswith("/pdf/") and PID.fullmatch(name[5:]):
             return self.file(lib.get_pdf(name[5:]),"application/pdf",name[5:])
+        match=PAGE.fullmatch(name)
+        if match:
+            picture=self.server.previews.fetch(lib,match[1],int(match[2]),match[3])
+            return self.body(picture,"image/jpeg")
         if name.startswith("/image/") and re.fullmatch("[0-9a-f]{22}",name[7:]):
             path=lib.base.thumbs[name[7:]]
             if path.resolve()!=path:
@@ -326,7 +374,7 @@ def main():
 def serve(app,root,folder,address,open_browser,shelf_class):
     desk=app.store=shelf_class(root,folder)
     try:
-        print("本地论文工作台已就绪",address,"仅本机可用。按 Ctrl+C 或在网页左下角停止。",flush=True)
+        print("本地论文工作台已就绪",address,"仅本机可用。按 Ctrl+C 或在网页右上角菜单停止。",flush=True)
         if open_browser:
             webbrowser.open(address)
         with contextlib.suppress(KeyboardInterrupt):

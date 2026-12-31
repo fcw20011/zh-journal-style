@@ -30,6 +30,9 @@ _LABELS = {
         "夜间": "夜间|夜晚|晚上",
         "训练集": "训练集",
         "测试集": "测试集",
+        "开发集": "开发集",
+        "留出集": "留出集",
+        "校准集": "校准集",
         "验证集": "验证集",
         "调参集": "调参集",
         "标准帧": "标准帧",
@@ -91,9 +94,11 @@ _READING = re.compile(
 )
 _UNITS = {"毫秒": "ms", "微秒": "μs", "秒": "s", "分贝": "dB", "分钟": "min", "赫兹": "Hz"}
 _EXCEPTION = re.compile(
-    r"(?:但|然而|不过|却|其中|仅|除).{0,48}?(?:未达标|未达到|不满足|不符合|失败|退化|下降|降至)"
+    r"(?:但|然而|不过|却|其中|仅|除).{0,48}?(?:(?:未能?|不|没有)(?:达标|达到|通过|满足|符合|改善)|失败|退化|下降|降至|回落|下滑)"
 )
-_GENERAL = re.compile(r"(?:均|全部|始终|所有|一律|都).{0,16}?(?:达标|达到|满足|通过|成功|提高|提升|改善)")
+_GENERAL = re.compile(r"(?:(?<!平)均|全部|始终|所有|一律|都)[^,]{0,16}?(?:达标|达到|满足|通过|成功|提高|提升|改善)")
+_NEGATED = re.compile(r"(?:未能?|并非|并不|不曾|不能|不|没有|未见|无)(?:明显|显著|大幅|明显地|显著地)?$")
+_TEST = re.compile(r"达到|满足|符合|通过(?:检验|测试)|达标")
 
 
 @dataclass
@@ -117,9 +122,16 @@ def _labels(left):
     for field, (pattern, aliases) in _PATTERNS.items():
         labels[field] = []
         for hit in pattern.finditer(left):
-            if field == "方向" and re.search(r"(?:未|不|没有|未见|无)(?:明显|显著)?$", left[: hit.start()]):
-                continue
-            labels[field].append(aliases[hit[0]])
+            label = aliases[hit[0]]
+            if field == "方向" and _NEGATED.search(left[:hit.start()]):
+                # 未提高 is not evidence of a decrease.
+                label = "未" + label
+            labels[field].append(label)
+    # Compare explicit predicates only. Dropping an unpaired description by
+    # itself does not establish that a threshold was or was not met.
+    labels["达标判断"] = [
+        "否定" if _NEGATED.search(left[:m.start()]) else "肯定" for m in _TEST.finditer(left)
+    ]
     named = _GROUP.findall(left)
     if named:
         labels["组别"] = named
@@ -155,6 +167,11 @@ def _readings(clause):
         left = clause[max(start, m.start() - 36) : m.start()]
         start = m.end()
         tags = {k: v[-1] for k, v in _labels(left).items() if v}
+        # Postposed verdicts such as “95%仍未达标” have no predicate to the
+        # left of the reading. Only attach an immediately adjacent verdict.
+        suffix = re.match(r"(?:仍|也|已|已经|尚)?(未能?|没有|不)?(?:达标|通过检验|通过测试)", clause[m.end():])
+        if suffix and "达标判断" not in tags:
+            tags["达标判断"] = "否定" if suffix[1] else "肯定"
         if left.endswith(("从", "由")):
             tags["数值角色"] = "起点"
         elif left.endswith(("至", "到")):
@@ -174,7 +191,9 @@ def _mentions(text):
             caveat = ""
             if _EXCEPTION.search(sentence):
                 caveat = "原有例外"
-            elif _GENERAL.search(sentence) and not re.search(r"并非|未必|并不|不能|除|不都|未达标", sentence):
+            elif _GENERAL.search(sentence) and not re.search(
+                r"并非|并不|不能|并未|除|未必|不都|不全|不是|没有|(?:未能?|不)(?:达|满足|通过|符合|提升|提高|成功|改善)", sentence
+            ):
                 caveat = "概括全部"
             for clause in sentence.split(","):
                 for m, tags in _readings(clause):

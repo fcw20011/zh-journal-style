@@ -11,7 +11,7 @@ from collections import Counter
 from claim_check import compare_claims
 from evidence import review
 from measurements import changes, measurement_changes
-from lint import _strip_comments, _body_slice
+from lint import body_rows
 
 
 def read_text(path):
@@ -27,9 +27,7 @@ def style(paths):
     samples = []
     for p in paths:
         tex = p.suffix.lower() == ".tex"
-        body = _body_slice(_strip_comments(read_text(p), tex), tex)[0]
-        body = re.split(r"(?m)^#{1,6}\s*(?:参考文献|References)\s*$", body)[0]
-        body = re.sub(r"(?ms)^" + chr(96) * 3 + r".*?^" + chr(96) * 3 + r".*?$", "", body)
+        body = "\n".join(line for _, line in body_rows(read_text(p), tex))
         body = re.sub(r"(?m)^\s*(?:#|\||\\(?:section|subsection|caption|label|begin|end)).*$", "", body)
         sents = [s for s in re.split(r"[。！？\n]+", body) if re.search("[一-龥]", s)]
         counts = [len(re.findall("[一-龥]", s)) for s in sents]

@@ -2,6 +2,7 @@
 
 import json
 import re
+from edit_intent import active_text, overrides
 from collections import defaultdict
 from statistics import median
 from pathlib import Path
@@ -177,6 +178,7 @@ def _visual_request(query):
 
 def plot_query(q):
     from plot_intent import parse, routes
+    avoid_icons = "D-3" in overrides(q)
     intent = parse(q)
     q = intent.focus
     shape = next((k for k, terms in PLOTS.items() if any(t in q for t in terms)), "")
@@ -231,6 +233,8 @@ def plot_query(q):
     if (
         shape == "框架与流程"
         and "图标" not in features
+        and not avoid_icons
+        and not any(name == "图标" for name, _ in intent.excluded)
         and ("图标减字" in available or re.search("减字|少字|文字太多|字太多|字太密|字太挤|简化|遮字", q))
     ):
         features.append("图标")
@@ -438,15 +442,56 @@ def comparison_note(lib, matched):
     return min(candidates, key=lambda pair: pair[0])[1] if candidates else None
 
 
+def concise(result):
+    """Project a completed answer. Never change ranking, source IDs or claim limits."""
+    def shorten(row):
+        data = {k: v for k, v in row.items() if k not in {
+            "原文回读", "段落回读", "对应原文", "同篇提及该图的候选原文", "特征出处",
+            "预览", "原图表区域", "分路名次", "原件", "PDF", "sha256", "tags", "匹配词",
+        }}
+        for key in ("段落回读", "原文回读"):
+            src = row.get(key) or {}
+            meta = {k: src[k] for k in ("状态", "跨页核对", "已核主张编号", "正文提及候选页") if k in src}
+            if meta:
+                data[key] = meta
+        if row.get("同篇对照图"):
+            data["同篇对照图"] = [shorten(x) for x in row["同篇对照图"]]
+        return data
+
+    out = {k: v for k, v in result.items() if k not in {"章节案例", "通用笔记"}}
+    # The merged list retains the highest ranked notes. Keep the full section
+    # list addressable even if it did not win a position in that list.
+    if result.get("章节案例"):
+        out["章节案例编号"] = [r["编号"] for r in result["章节案例"]]
+    for group in ("写作笔记", "同章节原文", "实验对读"):
+        if group in out:
+            out[group] = [shorten(row) for row in out[group]]
+    for group in ("配图", "表格", "主张回查"):
+        obj = result.get(group)
+        if obj:
+            out[group] = {**obj, "结果": [shorten(row) for row in obj["结果"]]}
+    if result.get("同篇对照"):
+        out["对照章节原文"] = {}  # already present in the paired sections below
+    if result.get("分项对读"):
+        out["分项对读"] = concise(result["分项对读"])
+    if "库版本" in result:
+        out["精简说明"] = "按原排名摘录。完整笔记及原段请去掉 --brief，按编号用 show 或 trace 回读。"
+    return out
+
+
 def examples(lib, query, section=None, paper=None, purpose="edit", top=3, mode="hybrid", project=None, disabled=()):
     from query_scope import request
+    from specified_source import direct, resolve
+    if purpose not in {"edit", "answer", "survey"}:
+        raise ValueError("未知检索任务")
     with request():
+        paper, hit = resolve(lib, query, paper)
+        if hit is not None:
+            return direct(lib, hit, query, section, purpose, top, project, disabled)
         return _examples(lib, query, section, paper, purpose, top, mode, project, disabled)
 
 
 def _examples(lib, query, section, paper, purpose, top, mode, project, disabled):
-    if purpose not in {"edit", "answer", "survey"}:
-        raise ValueError("未知检索任务")
     task, companion = route(query, section)
     if not section and task and task != "实验":
         # Pick up an explicitly separate ablation/measurement question. Do not
@@ -457,7 +502,7 @@ def _examples(lib, query, section, paper, purpose, top, mode, project, disabled)
                 p.strip()
                 for p in pieces
                 if p.strip()
-                and re.search("消融|加了.*模块|分母|按句|按帧|开销|计时", p)
+                and re.search("消融|加了.*模块|分母|按句|按帧|开销|计时", active_text(p))
                 and not re.search("摘要|引言|结论|结语|方法部分", p)
             ),
             None,
@@ -477,7 +522,7 @@ def _examples(lib, query, section, paper, purpose, top, mode, project, disabled)
                 }
                 return primary
     hints = writing_hints(query)
-    if task is None and hints:
+    if task is None and hints and writing_hints(active_text(query)):
         task = "实验"
     rank = "diverse" if purpose == "survey" else "relevance"
     papers = {d["id"] for d in lib.documents(JOURNAL, RESEARCH)}

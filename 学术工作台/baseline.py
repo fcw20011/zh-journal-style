@@ -186,13 +186,32 @@ def combined_graph(base, additions):
 
 def graph_document(base,graph,mini=False):
     head,tail=base.template
-    # Change the display copy only. The script and its original checks remain local.
+    # Apply the reading-room theme only to the served copy of the verified snapshot.
     head=head.replace("信息安全学报 · 研究型论文","个人文库 · 已核实刊")
     tail=(tail.replace("研究型论文","在库论文").replace("研究论文","在库论文")
           .replace("学习集 · ","文库 · ").replace("题名归类","主题分组")
           .replace("标题分组是导航建议。","个人文库独立分组，实刊按主题导航。")
           .replace("论文库更新后运行同目录 rebuild.cmd，再刷新此页。","实刊快照更新后请重启工作台。个人资料在重新进入图谱时更新。")
           .replace("id.slice(0,5).toUpperCase()","id.slice(0,id.startsWith('U')?7:5).toUpperCase()"))
+    if not mini:
+        head=head.replace('data-theme="night" data-bs-theme="dark"','data-theme="day" data-bs-theme="light"')
+        head=head.replace('切换至浅色','切换至深色').replace('data-icon="sun"','data-icon="moon"')
+        head=head.replace('搜索论文、图表、主张或原文，如 R23 表8','搜索图谱中的论文、图表或原文')
+        rail=re.search(r'<nav id="rail"[^>]*>.*?</nav>',head,re.S)
+        if rail and '<div class="searchbar input-icon"' in head:
+            head=head[:rail.start()]+head[rail.end():]
+            head=head.replace('<div class="searchbar input-icon"',rail[0]+'\n<div class="searchbar input-icon"',1)
+        css=(Path(__file__).parent/'graph.css').read_text('utf8')
+        head=head.replace('</head>','<style>'+css+'</style><script>if(window.parent!==window)document.documentElement.classList.add("inside")</script></head>',1)
+        daylight={"speech":"#4071a2","network":"#42877e","model":"#7077b1","privacy":"#9168a6",
+                  "social":"#b96751","chain":"#ae7930","crypto":"#708656","system":"#457e96",
+                  "personal":"#a65047","others":"#697581"}
+        tail=re.sub(r"const daycolors=\{[^{}]*\};","const daycolors="+json_safe(daylight)+";",tail,count=1)
+        tail=(tail.replace(".42+.71*d+.38*rim+.16*max(n.z,0.)",".66+.39*d+.16*rim+.07*max(n.z,0.)")
+              .replace(".67*spec+.29*rim+.08*pow(d,4.)",".23*spec+.14*rim+.05*pow(d,4.)")
+              .replace("n.strong?9.4:6.4","n.strong?6.1:3.8")
+              .replace("if(!labels&&!strong)continue;",
+                       "if(!strong&&(!labels||(all&&ww<460&&cam.k<1.15&&Object.keys(limits).length>=3)))continue;",1))
     if mini:
         extra="""<style>
         html,body,main,#map,#stage{height:100%!important;min-height:0!important;width:100%!important;

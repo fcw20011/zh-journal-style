@@ -132,6 +132,16 @@ def check(root,folder):
         assert len(figures)==state["counts"]["figures"]+state["counts"]["tables"]
         assert all(t["pid"] in {d["id"] for d in state["papers"]} for t in figures)
         print("通过 · 实刊、原件、图表",n,len(figures))
+        assert api.request("/landscape.png").startswith(b"\x89PNG\r\n\x1a\n")
+        assert len(state["similar"])==state["counts"]["similar"]
+        for variant in ("small","large"):
+            path="/page/R23/14/"+variant+".jpg"
+            preview=api.request(path)
+            assert preview.startswith(b"\xff\xd8") and preview.endswith(b"\xff\xd9")
+            assert preview==api.request(path)
+        for path in ("/page/R23/17/small.jpg","/page/R23/0/small.jpg","/page/R23/1/other.jpg"):
+            api.request(path,status=404)
+        print("通过 · 首页插画、近邻、两种原页尺寸、重复读取与页码边界")
         api.request("/server.py",status=404)
         api.request("/api/state",headers={"Host":"example.invalid"},status=403)
         api.request("/api/state",headers={"Sec-Fetch-Site":"cross-site"},status=403)
@@ -165,6 +175,7 @@ def check(root,folder):
         assert api.completed(invalid)["status"]=="failed"
         pid=done["pid"]
         assert api.request("/pdf/"+pid)==sample1
+        assert api.request("/page/"+pid+"/2/large.jpg").startswith(b"\xff\xd8")
         assert api.get("state")["counts"]["papers"]==n+2
         assert api.ask("DewProbe","private")["hits"][0]["page"]==2
         assert api.ask("DewProbe","journal")["mode"]=="empty"

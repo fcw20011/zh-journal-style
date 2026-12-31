@@ -1,6 +1,7 @@
 """Route spoken requests to evidence-backed labels without treating prompts as figure facts."""
 from dataclasses import dataclass
 import re
+from edit_intent import keep_icons, question
 
 # The two columns are deliberately independent. Query phrases are for discovery.
 # A match in a recommendation, paper title, or another figure cannot verify a mark.
@@ -42,7 +43,7 @@ BOUNDARY = re.compile(
 )
 NEGATIVE = re.compile(
     r"不要|别(?:用|给|画|拿|推荐|找|再|加|放|来|选|出现|堆)|不用|无需|不想(?:要|看|用)?|"
-    r"不需要|不是|排除|不考虑|不画|不找|不含|不接受|不要出现|去掉|避开|除.+?以外|不允许|不带"
+    r"不需要|不是|排除|不考虑|不画|不找|不含|不加|不放|不接受|不要出现|去掉|避开|除.+?以外|不允许|不带"
 )
 BACKGROUND = re.compile(r"已(?:经)?有|现有|我有|手头有|已经画|已经做|画好了|做完了|已经放")
 # Negative descriptions may omit 图. Positive hints never stand in for a
@@ -90,7 +91,7 @@ def parse(query):
     positive, negative, context = [], [], []
     pieces = re.split(
         r"[，,。；;！？!?\n]|(?<=图)(?:或者|或|和|与|以及|加上|、)|"
-        r"(?<=图)(?=不要|不需要|不是|不用|不想要|别|换成|改成)|"
+        r"(?<=图)(?:里面|里|中|内|上)?(?=不要|不需要|不是|不用|不想要|别|换成|改成|不加|不放|无需)|"
         r"(?:而是|换成|改成|只想|(?<!不)想找|(?<!不)想要|改用|请找|另找|只要)", query
     )
     pieces = [p.strip() for p in pieces if p.strip()]
@@ -104,7 +105,9 @@ def parse(query):
         forms = [f for f in forms if f]
         if "混淆矩阵" in part and "混淆矩阵图" not in part:
             forms.append(FORM["混淆矩阵"])
-        reject = NEGATIVE.search(part) or (previous_negative and join in {"或", "或者", "与", "以及", "和", "、"})
+        reject = (NEGATIVE.search(part) and not question(part) and not keep_icons(part)) or (
+            previous_negative and join in {"或", "或者", "与", "以及", "和", "、"}
+        )
         previous_negative = False
         if reject:
             forms.extend(f for pattern, f in OMITTED if re.search(pattern, part))

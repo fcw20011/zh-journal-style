@@ -13,15 +13,21 @@
 <body>
   <a class="skip" href="#content">跳到正文</a>
   <div id="app">
-    <aside id="sidebar" aria-label="主导航"></aside>
-    <div id="mobileShade" data-action="menu" hidden></div>
+    <header id="masthead"><div class="headInner">
+      <button class="icon menu" data-action="menu" aria-controls="sidebar" aria-expanded="false" aria-label="打开导航"></button>
+      <a class="brand" href="#home"><img src="/mark.svg" width="37" height="37" alt=""><span>论文工作台</span></a>
+      <div id="mobileShade" data-action="menu" hidden></div>
+      <nav id="sidebar" aria-label="主导航"></nav>
+      <div id="bar"></div>
+    </div></header>
     <main id="content" tabindex="-1">
-      <header id="bar"></header>
-      <div id="page"><div class="busy" role="status">正在载入本机论文库…</div></div>
+      <div id="page"><div class="busy" role="status">正在读取本机文库…</div></div>
     </main>
   </div>
   <dialog id="sheet" aria-labelledby="paperName"></dialog>
   <dialog id="info" aria-labelledby="infoName"></dialog>
+  <dialog id="palette" aria-label="快速查找文献"></dialog>
+  <dialog id="reader" aria-label="论文原页预览"></dialog>
   <div id="toast" role="status" aria-live="polite" hidden></div>
   <input id="picker" type="file" accept=".pdf,application/pdf" multiple hidden>
   <noscript>工作台需要浏览器启用 JavaScript。</noscript>
